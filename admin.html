@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RRS FlexoraHub | Admin</title>
+<title>RRS FlexoraHub | Admin Workspace</title>
 <style>
   :root {
     --primary: rgb(3, 64, 171);
@@ -13,6 +13,9 @@
     --border: #d8e1ee;
     --text: #1f2937;
     --muted: #64748b;
+    --warn-bg: #fff7ed;
+    --warn-border: #fdba74;
+    --warn-text: #9a3412;
   }
   * { box-sizing: border-box; }
   body {
@@ -24,7 +27,7 @@
     font-size: 14px;
   }
   .shell {
-    max-width: 1180px;
+    max-width: 1220px;
     margin: 0 auto;
     background: var(--card);
     border: 1px solid var(--border);
@@ -64,9 +67,9 @@
     overflow-x: auto;
   }
   .side-btn {
-    padding: 14px 18px;
+    padding: 14px 16px;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13.5px;
     color: #475569;
     border: 0;
     border-bottom: 3px solid transparent;
@@ -91,6 +94,7 @@
     font-size: 11px;
     font-weight: 700;
   }
+  .count.warn { background: #d97706; }
   .tab-link {
     padding: 10px 14px;
     font-size: 13px;
@@ -133,23 +137,45 @@
     font-weight: 700;
     font-size: 12px;
   }
+
+  .alert-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-text);
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+
   .stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 14px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
+  .stats.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .stats.cols-4 { grid-template-columns: repeat(4, 1fr); }
   .stat {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     padding: 16px 18px;
   }
+  .stat.highlight {
+    background: #eef4ff;
+    border-color: #bfd4fa;
+  }
   .stat span, .stat small { display: block; color: var(--muted); }
   .stat b {
     display: block;
     font-size: 24px;
-    margin: 8px 0;
+    margin: 7px 0 4px;
     color: var(--primary);
   }
   .stat small { font-size: 11px; }
@@ -171,7 +197,18 @@
   }
   .panel-title h2 { font-size: 16px; margin: 0 0 3px; color: #1e293b; }
   .panel-title p { margin: 0; color: var(--muted); font-size: 12px; }
-  input, select {
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  label.lbl {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+  input, select, textarea {
+    width: 100%;
     padding: 10px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
@@ -180,11 +217,12 @@
     font: inherit;
     outline: none;
   }
-  input:focus, select:focus {
+  input:focus, select:focus, textarea:focus {
     border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(3, 64, 171, 0.12);
   }
-  .toolbar input { flex: 1; min-width: 200px; max-width: 340px; }
+  .toolbar input, .toolbar select { width: auto; flex: 1; min-width: 180px; max-width: 320px; }
+
   .primary-btn {
     border: 0;
     background: var(--primary);
@@ -195,21 +233,48 @@
     font-size: 13px;
     cursor: pointer;
     font-family: inherit;
+    white-space: nowrap;
   }
   .primary-btn:hover { background: var(--primary-hover); }
   .outline-btn {
     border: 1px solid #cbd5e1;
     background: #fff;
     color: var(--primary);
-    padding: 8px 12px;
+    padding: 8px 14px;
     border-radius: 8px;
     cursor: pointer;
     font-weight: 700;
     font-family: inherit;
+    white-space: nowrap;
   }
+  .sub-tabs {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 10px;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+  .sub-tab {
+    border: 0;
+    background: transparent;
+    color: #475569;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .sub-tab.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   th { text-align: left; color: #475569; background: #f1f5f9; font-weight: 700; }
-  td, th { padding: 11px 10px; border-bottom: 1px solid #edf2f7; }
+  td, th { padding: 11px 10px; border-bottom: 1px solid #edf2f7; vertical-align: middle; }
   .table-wrap { overflow-x: auto; }
   .pill {
     display: inline-block;
@@ -219,9 +284,11 @@
     color: var(--primary);
     font-size: 11px;
     font-weight: 700;
+    white-space: nowrap;
   }
   .pill.done { background: #e9f7ee; color: #166534; }
   .pill.new { background: #fff3e6; color: #a85b17; }
+  .pill.locked { background: #f1f5f9; color: #475569; }
   .action-link {
     border: 0;
     background: none;
@@ -230,10 +297,13 @@
     cursor: pointer;
     padding: 3px 6px;
     font-family: inherit;
+    font-size: 12px;
   }
+  .action-link.danger { color: #dc2626; }
+  .action-link:disabled { color: #94a3b8; cursor: not-allowed; }
   .muted { color: var(--muted); font-size: 12px; }
   .hidden { display: none !important; }
-  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .detail-item { background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #edf2f7; }
   .detail-item small { display: block; color: var(--muted); margin-bottom: 3px; }
   .detail-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 16px; }
@@ -248,16 +318,21 @@
     font-family: inherit;
   }
   .detail-actions button.secondary { background: #eef4ff; color: var(--primary); }
+
   footer {
     text-align: center;
     padding: 18px 16px 0;
     color: #94a3b8;
     font-size: 12px;
   }
-  @media (max-width: 820px) {
-    .stats { grid-template-columns: 1fr 1fr; }
-    .detail-grid { grid-template-columns: 1fr; }
-    .admin-main { padding: 20px 16px; }
+  @media (max-width: 900px) {
+    .grid-5 { grid-template-columns: repeat(2, 1fr); }
+    .stats, .stats.cols-4 { grid-template-columns: 1fr 1fr; }
+    .detail-grid, .grid-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .stats, .stats.cols-2, .stats.cols-4 { grid-template-columns: 1fr; }
+    .admin-main { padding: 20px 14px; }
     .tabs { padding: 0 12px; }
   }
 </style>
@@ -269,85 +344,197 @@
     <img src="Flexora HUB Banner.png" alt="RRS FlexoraHub Banner" class="banner-img">
   </div>
 
+  <!-- EXACT SEQUENCE: Dashboard -> Job Works -> Master Orders -> Customers -> Accounting -->
   <div class="tabs">
     <div class="tab-list">
       <button type="button" class="side-btn active" data-tab="dashboard">Dashboard</button>
       <button type="button" class="side-btn" data-tab="jobs">Job Works <span id="jobCount" class="count">0</span></button>
+      <button type="button" class="side-btn" data-tab="master">Master Orders <span id="masterCount" class="count">0</span></button>
       <button type="button" class="side-btn" data-tab="customers">Customers <span id="custCount" class="count">0</span></button>
-      <button type="button" class="side-btn" data-tab="accounts">Accounting</button>
+      <button type="button" class="side-btn" data-tab="accounts">Accounting <span id="pendingAlertBadge" class="count warn hidden">0</span></button>
     </div>
     <a class="tab-link" href="customer.html">Customer Portal ↗</a>
   </div>
 
   <main class="admin-main">
+    <!-- 1. DASHBOARD -->
     <section id="dashboard" class="tab-view">
       <div class="page-title">
         <div>
           <span class="eyebrow">OVERVIEW</span>
           <h1>Dashboard</h1>
-          <p>Today's print desk activity at a glance.</p>
+          <p>Today's print desk summary and real-time order counts.</p>
         </div>
         <span class="date-pill" id="today"></span>
       </div>
+
+      <!-- Row 1: Overall Order Counts -->
       <div class="stats">
-        <article class="stat"><span>Today's print jobs</span><b id="statJobs">0</b><small>Orders received today</small></article>
-        <article class="stat"><span>Completed orders</span><b id="statDone">0</b><small>Marked as completed</small></article>
-        <article class="stat"><span>Pending jobs</span><b id="statPending">0</b><small>Awaiting completion</small></article>
-        <article class="stat"><span>Amount received</span><b id="statReceived">₹0.00</b><small>Cash + GPay confirmed</small></article>
+        <article class="stat"><span>Total Jobs</span><b id="statTotalJobs">0</b><small>All received orders</small></article>
+        <article class="stat"><span>Completed Orders</span><b id="statDone">0</b><small>Marked as printed / completed</small></article>
+        <article class="stat"><span>Pending Jobs</span><b id="statPending">0</b><small>Awaiting print / completion</small></article>
       </div>
+
+      <!-- Row 2: Today's Orders & Amount Cards (as requested) -->
+      <div class="stats cols-2">
+        <article class="stat highlight">
+          <span>Today's Orders — Total Jobs &amp; Total Amount</span>
+          <b id="statTodaySummary">0 Jobs · ₹0.00</b>
+          <small>Orders received today (Cash + GPay)</small>
+        </article>
+        <article class="stat highlight">
+          <span>Received Amount (Cash + GPay)</span>
+          <b id="statReceived">₹0.00</b>
+          <small id="statReceivedBreak">Cash: ₹0.00 · GPay: ₹0.00</small>
+        </article>
+      </div>
+
       <div class="panel">
         <div class="panel-title">
-          <div><h2>Recent print jobs</h2><p>Latest customer submissions</p></div>
+          <div><h2>Recent Print Jobs</h2><p>Latest submissions from Customer Portal &amp; Master Orders</p></div>
           <button type="button" class="outline-btn" data-goto="jobs">View all jobs →</button>
         </div>
         <div id="recentJobs"></div>
       </div>
     </section>
 
+    <!-- 2. JOB WORKS -->
     <section id="jobs" class="tab-view hidden">
       <div class="page-title">
-        <div><span class="eyebrow">ORDER MANAGEMENT</span><h1>Job Works</h1><p>Review uploaded jobs, verify specifications and print.</p></div>
+        <div>
+          <span class="eyebrow">ORDER MANAGEMENT</span>
+          <h1>Job Works</h1>
+          <p>RRS FlexoraHub sequential invoice IDs (RRS-INV-001). View, print, and update status.</p>
+        </div>
       </div>
       <div class="panel">
         <div class="toolbar">
-          <input id="search" placeholder="Search customer / order ID">
-          <select id="statusFilter"><option value="All">All statuses</option><option>New</option><option>Printing</option><option>Completed</option></select>
+          <input id="search" placeholder="Search order ID / customer / mobile / file">
+          <select id="statusFilter">
+            <option value="All">All statuses</option>
+            <option value="New">New</option>
+            <option value="Printing">Printing</option>
+            <option value="Completed">Completed</option>
+          </select>
         </div>
         <div id="jobsTable"></div>
       </div>
       <div id="jobDetail" class="panel hidden"></div>
     </section>
 
-    <section id="customers" class="tab-view hidden">
+    <!-- 3. MASTER ORDERS & PRICING CONFIG -->
+    <section id="master" class="tab-view hidden">
       <div class="page-title">
-        <div><span class="eyebrow">CUSTOMER DIRECTORY</span><h1>Customers</h1><p>Add, manage, or remove customers. New portal orders appear here automatically.</p></div>
+        <div>
+          <span class="eyebrow">ADMIN CONFIGURATION</span>
+          <h1>Master Orders &amp; Print Rates</h1>
+          <p>Set global print rates and manage Master Job templates synced to Customer Portal.</p>
+        </div>
       </div>
+
+      <!-- Global Pricing synced with customer.html -->
       <div class="panel">
         <div class="panel-title">
-          <div><h2>Add new customer</h2><p>Saved customers appear as suggestions in the customer portal.</p></div>
+          <div><h2>Print Rate Settings (₹)</h2><p>Updating rates here updates Customer Portal calculations automatically.</p></div>
+          <button type="button" id="savePricesBtn" class="primary-btn">Save Rates</button>
         </div>
-        <form id="addCustomerForm" class="toolbar">
-          <input id="newCustName" required placeholder="Customer name">
-          <input id="newCustMobile" required inputmode="tel" placeholder="10-digit mobile number">
-          <button class="primary-btn" type="submit">+ Add customer</button>
-        </form>
+        <div class="grid-5">
+          <div><label class="lbl">B&amp;W Single (₹)</label><input id="rateBwSingle" type="number" step="0.5" min="0"></div>
+          <div><label class="lbl">B&amp;W Front&amp;Back (₹)</label><input id="rateBwDouble" type="number" step="0.5" min="0"></div>
+          <div><label class="lbl">Color Single (₹)</label><input id="rateColSingle" type="number" step="0.5" min="0"></div>
+          <div><label class="lbl">Color Front&amp;Back (₹)</label><input id="rateColDouble" type="number" step="0.5" min="0"></div>
+          <div><label class="lbl">Spiral / Customer (₹)</label><input id="rateSpiral" type="number" step="1" min="0"></div>
+        </div>
+        <div id="rateMsg" class="muted" style="margin-top:8px;color:#166534;"></div>
       </div>
+
+      <!-- Add Master Job Template -->
       <div class="panel">
-        <div class="toolbar"><input id="custSearch" placeholder="Search customer name / mobile"></div>
-        <div id="customersTable"></div>
+        <div class="panel-title">
+          <div><h2>Add Master Job Work</h2><p>Example: "Project 1" with 50 pages — customers pick options &amp; pay automatically.</p></div>
+        </div>
+        <form id="addMasterJobForm" class="toolbar">
+          <input id="masterJobTitle" required placeholder="Job Name (e.g. Project 1)">
+          <input id="masterJobPages" type="number" min="1" required placeholder="Number of Pages (e.g. 50)" style="max-width:220px;">
+          <button class="primary-btn" type="submit">+ Add Master Job</button>
+        </form>
+        <div id="masterJobsTable"></div>
       </div>
     </section>
 
+    <!-- 4. CUSTOMERS (001 Sequential IDs + Bulk Entry + Auto-Added + View/Edit/Delete + Stats) -->
+    <section id="customers" class="tab-view hidden">
+      <div class="page-title">
+        <div>
+          <span class="eyebrow">CUSTOMER DIRECTORY</span>
+          <h1>Customers</h1>
+          <p>Sequential Customer IDs (001, 002...). Bulk-paste 1 name per line or add individually.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Single Customer Entry -->
+        <div class="panel" style="margin-bottom:0;">
+          <div class="panel-title">
+            <div><h2>Add Single Customer</h2><p>New portal orders also appear here automatically.</p></div>
+          </div>
+          <form id="addCustomerForm" style="display:grid;gap:10px;">
+            <input id="newCustName" required placeholder="Customer Name">
+            <input id="newCustMobile" inputmode="tel" placeholder="10-digit Mobile Number (optional)">
+            <button class="primary-btn" type="submit">+ Add Customer</button>
+          </form>
+        </div>
+
+        <!-- Bulk Entry (1 line = 1 customer, matching Bus Boarding Point style) -->
+        <div class="panel" style="margin-bottom:0;">
+          <div class="panel-title">
+            <div><h2>Bulk Add Customers</h2><p>Paste 1 customer name per line (optional: Name, Mobile).</p></div>
+          </div>
+          <textarea id="bulkCustomers" rows="4" placeholder="Kumar&#10;Ajay, 9876543210&#10;Praveen&#10;Karthik"></textarea>
+          <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+            <button type="button" id="bulkAddBtn" class="primary-btn">Add Customers</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:18px;">
+        <div class="toolbar">
+          <input id="custSearch" placeholder="Search ID (001) / Customer Name / Mobile">
+        </div>
+        <div id="customersTable"></div>
+      </div>
+      <div id="customerDetail" class="panel hidden"></div>
+    </section>
+
+    <!-- 5. ACCOUNTING (Today Orders + Overall Accounting + Pending Job Alert + Lock on Received) -->
     <section id="accounts" class="tab-view hidden">
       <div class="page-title">
-        <div><span class="eyebrow">PAYMENT TRACKING</span><h1>Accounting</h1><p>Confirm received payments and review collection totals.</p></div>
+        <div>
+          <span class="eyebrow">PAYMENT TRACKING</span>
+          <h1>Accounting</h1>
+          <p>Verify received payments for Today Orders or review Overall Accounting history.</p>
+        </div>
       </div>
-      <div class="stats">
-        <article class="stat"><span>Cash received</span><b id="cashTotal">₹0</b></article>
-        <article class="stat"><span>GPay received</span><b id="gpayTotal">₹0</b></article>
-        <article class="stat"><span>Total received</span><b id="allTotal">₹0</b></article>
+
+      <div id="pendingPrintAlert" class="alert-banner hidden">
+        <span id="pendingPrintAlertText"></span>
+        <button type="button" class="outline-btn" data-goto="jobs">Open Job Works →</button>
       </div>
-      <div class="panel"><div id="accountsTable"></div></div>
+
+      <div class="stats cols-4">
+        <article class="stat"><span>Cash Received</span><b id="cashTotal">₹0.00</b></article>
+        <article class="stat"><span>GPay Received</span><b id="gpayTotal">₹0.00</b></article>
+        <article class="stat"><span>Total Received</span><b id="allTotal">₹0.00</b></article>
+        <article class="stat"><span>Pending Amount</span><b id="pendingTotal">₹0.00</b></article>
+      </div>
+
+      <div class="panel">
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab active" data-acc-view="today">Today Orders</button>
+          <button type="button" class="sub-tab" data-acc-view="overall">Overall Accounting</button>
+        </div>
+        <div id="accountsTable"></div>
+      </div>
     </section>
   </main>
 </div>
@@ -357,42 +544,95 @@
 <script>
 const STORE_KEY = "rrs_printdesk_orders_v1";
 const CUST_KEY = "rrs_printdesk_customers_v1";
+const PRICES_KEY = "rrs_printdesk_prices_v1";
+const MASTER_KEY = "rrs_printdesk_master_orders_v1";
+
+const DEFAULT_PRICES = {
+  bw: { single: 2, double: 3 },
+  color: { single: 10, double: 18 },
+  spiral: 40
+};
 
 function getOrders() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); }
   catch (e) { return []; }
 }
 function saveOrders(list) { localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
+
 function getCustomers() {
   try { return JSON.parse(localStorage.getItem(CUST_KEY) || "[]"); }
   catch (e) { return []; }
 }
 function saveCustomers(list) { localStorage.setItem(CUST_KEY, JSON.stringify(list)); }
+
+function getPrices() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PRICES_KEY) || "null");
+    if (saved && saved.bw && saved.color) return saved;
+  } catch (e) {}
+  return { bw: { ...DEFAULT_PRICES.bw }, color: { ...DEFAULT_PRICES.color }, spiral: DEFAULT_PRICES.spiral };
+}
+function savePrices(p) { localStorage.setItem(PRICES_KEY, JSON.stringify(p)); }
+
+function getMasterJobs() {
+  try { return JSON.parse(localStorage.getItem(MASTER_KEY) || "[]"); }
+  catch (e) { return []; }
+}
+function saveMasterJobs(list) { localStorage.setItem(MASTER_KEY, JSON.stringify(list)); }
+
+// Sequential Customer ID generator: 001, 002, 003...
+function nextCustomerId(list) {
+  let maxNum = 0;
+  list.forEach(c => {
+    const m = String(c.id || "").match(/(\d+)$/);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (n < 100000 && n > maxNum) maxNum = n;
+    }
+  });
+  return String(maxNum + 1).padStart(3, "0");
+}
+
 function upsertCustomer(name, mobile) {
   const cleanName = String(name || "").trim();
   const cleanMobile = String(mobile || "").trim();
-  if (!cleanName) return;
+  if (!cleanName) return false;
   const list = getCustomers();
   const idx = list.findIndex(
-    c => c.name.toLowerCase() === cleanName.toLowerCase() || (cleanMobile && c.mobile === cleanMobile)
+    c => c.name.toLowerCase() === cleanName.toLowerCase() || (cleanMobile && c.mobile && c.mobile === cleanMobile)
   );
   if (idx >= 0) {
     list[idx].name = cleanName;
     if (cleanMobile) list[idx].mobile = cleanMobile;
-    list[idx].lastOrderAt = new Date().toISOString();
-  } else {
-    list.unshift({
-      id: "CUS" + Date.now().toString().slice(-6),
-      name: cleanName,
-      mobile: cleanMobile,
-      createdAt: new Date().toISOString()
-    });
+    saveCustomers(list);
+    return false;
   }
+  list.push({
+    id: nextCustomerId(list),
+    name: cleanName,
+    mobile: cleanMobile,
+    createdAt: new Date().toISOString()
+  });
   saveCustomers(list);
+  return true;
 }
-function removeCustomer(id) {
-  saveCustomers(getCustomers().filter(c => c.id !== id));
+
+// Sequential RRS Invoice Order ID formatting (RRS-INV-001, RRS-INV-002...)
+function ensureInvoiceIds(orders) {
+  let changed = false;
+  const sortedOldest = [...orders].reverse();
+  let seq = 1;
+  sortedOldest.forEach(o => {
+    if (!o.invoiceId) {
+      o.invoiceId = "RRS-INV-" + String(seq).padStart(3, "0");
+      changed = true;
+    }
+    seq++;
+  });
+  if (changed) saveOrders(orders);
+  return orders;
 }
+
 function money(n) { return "₹" + Number(n || 0).toFixed(2); }
 function escapeHtml(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -401,6 +641,7 @@ function escapeHtml(s) {
 }
 
 const $ = id => document.getElementById(id);
+let accView = "today";
 
 function go(tab) {
   document.querySelectorAll(".tab-view").forEach(x => x.classList.toggle("hidden", x.id !== tab));
@@ -409,108 +650,309 @@ function go(tab) {
 }
 document.querySelectorAll(".side-btn").forEach(b => b.onclick = () => go(b.dataset.tab));
 document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => go(b.dataset.goto));
+document.querySelectorAll(".sub-tab").forEach(b => {
+  b.onclick = () => {
+    accView = b.dataset.accView;
+    document.querySelectorAll(".sub-tab").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  };
+});
 $("today").textContent = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
 function statusPill(s) {
   return `<span class="pill ${s === "Completed" ? "done" : s === "New" ? "new" : ""}">${escapeHtml(s)}</span>`;
 }
-function tableRows(list) {
+function payPill(s) {
+  const isDone = s === "Received";
+  return `<span class="pill ${isDone ? "done" : "new"}">${isDone ? "Received" : "Pending"}</span>`;
+}
+
+function jobTableRows(list) {
   if (!list.length) return `<p class="muted">No orders yet. Customer orders submitted in this browser will appear here.</p>`;
-  return `<div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>File</th><th>Print</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${list.map(o => `<tr><td><b>${escapeHtml(o.id)}</b></td><td>${escapeHtml(o.name)}<br><small>${escapeHtml(o.mobile)}</small></td><td>${escapeHtml(o.fileName)}</td><td>${o.printType === "bw" ? "B&W" : "Colour"} · ${o.sides === "single" ? "Single" : "Double"} · ${o.copies} copy</td><td>${money(o.amount)}</td><td>${statusPill(o.status)}</td><td><button class="action-link" onclick="showDetail('${o.id}')">View</button></td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>File / Job</th><th>Print Specs</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${list.map(o => `<tr>
+    <td><b>${escapeHtml(o.invoiceId || o.id)}</b><br><small class="muted">${escapeHtml(o.source || "Portal")}</small></td>
+    <td>${escapeHtml(o.name)}<br><small class="muted">${escapeHtml(o.mobile)}</small></td>
+    <td>${escapeHtml(o.fileName)}</td>
+    <td>${o.printType === "bw" ? "B&W" : "Color"} · ${o.sides === "single" ? "Single" : "Front&Back"} · ${o.pages}p × ${o.copies}${o.spiral ? " · Spiral" : ""}</td>
+    <td><b>${money(o.amount)}</b></td>
+    <td>${statusPill(o.status)}</td>
+    <td><button class="action-link" onclick="showDetail('${o.id}')">View</button></td>
+  </tr>`).join("")}</tbody></table></div>`;
+}
+
+function loadPriceInputs() {
+  const p = getPrices();
+  $("rateBwSingle").value = p.bw.single;
+  $("rateBwDouble").value = p.bw.double;
+  $("rateColSingle").value = p.color.single;
+  $("rateColDouble").value = p.color.double;
+  $("rateSpiral").value = p.spiral;
 }
 
 function render() {
-  const orders = getOrders();
+  const orders = ensureInvoiceIds(getOrders());
   const customers = getCustomers();
+  const masterJobs = getMasterJobs();
+
   $("jobCount").textContent = orders.length;
   $("custCount").textContent = customers.length;
+  $("masterCount").textContent = masterJobs.length;
 
-  const today = new Date().toDateString(),
-    todayOrders = orders.filter(o => new Date(o.createdAt).toDateString() === today),
-    done = orders.filter(o => o.status === "Completed"),
-    pending = orders.filter(o => o.status !== "Completed"),
-    received = orders.filter(o => o.paymentStatus === "Received").reduce((s, o) => s + (+o.receivedAmount || 0), 0);
+  const todayStr = new Date().toDateString();
+  const todayOrders = orders.filter(o => new Date(o.createdAt).toDateString() === todayStr);
+  const todayAmount = todayOrders.reduce((s, o) => s + (+o.amount || 0), 0);
 
-  $("statJobs").textContent = todayOrders.length;
+  const done = orders.filter(o => o.status === "Completed");
+  const pending = orders.filter(o => o.status !== "Completed");
+
+  const cashReceived = orders.filter(o => o.paymentStatus === "Received" && o.payment === "Cash").reduce((s, o) => s + (+o.receivedAmount || +o.amount || 0), 0);
+  const gpayReceived = orders.filter(o => o.paymentStatus === "Received" && o.payment === "GPay").reduce((s, o) => s + (+o.receivedAmount || +o.amount || 0), 0);
+  const totalReceived = cashReceived + gpayReceived;
+  const totalPendingAmt = orders.filter(o => o.paymentStatus !== "Received").reduce((s, o) => s + (+o.amount || 0), 0);
+
+  // Dashboard stats
+  $("statTotalJobs").textContent = orders.length;
   $("statDone").textContent = done.length;
   $("statPending").textContent = pending.length;
-  $("statReceived").textContent = money(received);
-  $("recentJobs").innerHTML = tableRows(orders.slice(0, 5));
+  $("statTodaySummary").textContent = `${todayOrders.length} Job${todayOrders.length === 1 ? "" : "s"} · ${money(todayAmount)}`;
+  $("statReceived").textContent = money(totalReceived);
+  $("statReceivedBreak").textContent = `Cash: ${money(cashReceived)} · GPay: ${money(gpayReceived)}`;
+  $("recentJobs").innerHTML = jobTableRows(orders.slice(0, 5));
 
-  const q = ($("search")?.value || "").toLowerCase(),
-    f = $("statusFilter")?.value || "All";
-  const filtered = orders.filter(o => (f === "All" || o.status === f) && [o.id, o.name, o.mobile, o.fileName].some(v => String(v).toLowerCase().includes(q)));
-  if ($("jobsTable")) $("jobsTable").innerHTML = tableRows(filtered);
+  // Pending Print Alert in Accounting tab badge + banner
+  const pendingBadge = $("pendingAlertBadge");
+  if (pending.length > 0) {
+    pendingBadge.textContent = pending.length;
+    pendingBadge.classList.remove("hidden");
+    $("pendingPrintAlert").classList.remove("hidden");
+    $("pendingPrintAlertText").textContent = `Alert: ${pending.length} job work(s) are still pending / not marked as printed!`;
+  } else {
+    pendingBadge.classList.add("hidden");
+    $("pendingPrintAlert").classList.add("hidden");
+  }
 
+  // Job Works table
+  const q = ($("search")?.value || "").toLowerCase();
+  const f = $("statusFilter")?.value || "All";
+  const filteredJobs = orders.filter(o =>
+    (f === "All" || o.status === f) &&
+    [o.invoiceId, o.id, o.name, o.mobile, o.fileName].some(v => String(v || "").toLowerCase().includes(q))
+  );
+  $("jobsTable").innerHTML = jobTableRows(filteredJobs);
+
+  // Master Jobs table
+  $("masterJobsTable").innerHTML = masterJobs.length
+    ? `<div class="table-wrap"><table><thead><tr><th>#</th><th>Job Name</th><th>Pages</th><th>Action</th></tr></thead><tbody>${masterJobs.map((j, idx) => `<tr>
+        <td><b>${idx + 1}</b></td>
+        <td><b>${escapeHtml(j.jobTitle)}</b></td>
+        <td><span class="pill">${escapeHtml(j.pages)} pages</span></td>
+        <td><button class="action-link danger" onclick="deleteMasterJob('${j.id}')">Delete</button></td>
+      </tr>`).join("")}</tbody></table></div>`
+    : `<p class="muted">No master jobs added yet. Add one above so customers can select it.</p>`;
+
+  // Customers table with Order Count, Total Amount, Received Amount, View / Edit / Delete
   const cq = ($("custSearch")?.value || "").toLowerCase();
-  const filteredCust = customers.filter(c => [c.name, c.mobile, c.id].some(v => String(v).toLowerCase().includes(cq)));
-  if ($("customersTable")) {
-    $("customersTable").innerHTML = filteredCust.length
-      ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Mobile</th><th>Total Orders</th><th>Action</th></tr></thead><tbody>${filteredCust.map(c => {
-          const count = orders.filter(o => o.mobile === c.mobile || o.name.toLowerCase() === c.name.toLowerCase()).length;
-          return `<tr><td><b>${escapeHtml(c.id)}</b></td><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.mobile)}</td><td><span class="pill">${count} orders</span></td><td><button class="action-link" style="color:#c0392b" onclick="deleteCustomer('${c.id}')">Remove</button></td></tr>`;
-        }).join("")}</tbody></table></div>`
-      : `<p class="muted">No customers yet. Add one above or submit an order from the customer portal.</p>`;
-  }
+  const filteredCust = customers.filter(c => [c.id, c.name, c.mobile].some(v => String(v || "").toLowerCase().includes(cq)));
+  $("customersTable").innerHTML = filteredCust.length
+    ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Customer Name</th><th>Mobile</th><th>Orders</th><th>Total Amt</th><th>Received</th><th>Actions</th></tr></thead><tbody>${filteredCust.map(c => {
+        const custOrders = orders.filter(o => (c.mobile && o.mobile === c.mobile) || o.name.toLowerCase() === c.name.toLowerCase());
+        const cTotal = custOrders.reduce((s, o) => s + (+o.amount || 0), 0);
+        const cRec = custOrders.filter(o => o.paymentStatus === "Received").reduce((s, o) => s + (+o.receivedAmount || +o.amount || 0), 0);
+        return `<tr>
+          <td><b>${escapeHtml(c.id)}</b></td>
+          <td><b>${escapeHtml(c.name)}</b></td>
+          <td>${escapeHtml(c.mobile || "-")}</td>
+          <td><span class="pill">${custOrders.length}</span></td>
+          <td>${money(cTotal)}</td>
+          <td><b style="color:#166534;">${money(cRec)}</b></td>
+          <td>
+            <button class="action-link" onclick="viewCustomer('${c.id}')">View</button>
+            <button class="action-link" onclick="editCustomer('${c.id}')">Edit</button>
+            <button class="action-link danger" onclick="deleteCustomer('${c.id}')">Delete</button>
+          </td>
+        </tr>`;
+      }).join("")}</tbody></table></div>`
+    : `<p class="muted">No customers yet. Add single/bulk customers above.</p>`;
 
-  const cash = orders.filter(o => o.paymentStatus === "Received" && o.payment === "Cash").reduce((s, o) => s + (+o.receivedAmount || 0), 0),
-    gpay = orders.filter(o => o.paymentStatus === "Received" && o.payment === "GPay").reduce((s, o) => s + (+o.receivedAmount || 0), 0);
-  $("cashTotal").textContent = money(cash);
-  $("gpayTotal").textContent = money(gpay);
-  $("allTotal").textContent = money(cash + gpay);
-  if ($("accountsTable")) {
-    $("accountsTable").innerHTML = orders.length
-      ? `<div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Mode</th><th>Order amount</th><th>Payment</th><th>Action</th></tr></thead><tbody>${orders.map(o => `<tr><td>${escapeHtml(o.id)}</td><td>${escapeHtml(o.name)}</td><td>${escapeHtml(o.payment)}</td><td>${money(o.amount)}</td><td>${o.paymentStatus === "Received" ? `<span class="pill done">Received</span>` : `<span class="pill new">Pending</span>`}</td><td><button class="action-link" onclick="markPaid('${o.id}')">Confirm received</button></td></tr>`).join("")}</tbody></table></div>`
-      : "<p class='muted'>No accounting entries yet.</p>";
-  }
+  // Accounting tab
+  $("cashTotal").textContent = money(cashReceived);
+  $("gpayTotal").textContent = money(gpayReceived);
+  $("allTotal").textContent = money(totalReceived);
+  $("pendingTotal").textContent = money(totalPendingAmt);
+
+  const accList = accView === "today" ? todayOrders : orders;
+  $("accountsTable").innerHTML = accList.length
+    ? `<div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Mode</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody>${accList.map(o => {
+        const isLocked = o.paymentStatus === "Received";
+        return `<tr>
+          <td><b>${escapeHtml(o.invoiceId || o.id)}</b></td>
+          <td>${escapeHtml(o.name)}<br><small class="muted">${new Date(o.createdAt).toLocaleDateString()}</small></td>
+          <td>${isLocked
+            ? `<b>${escapeHtml(o.payment || "Cash")}</b>`
+            : `<select style="width:auto;padding:5px 8px;font-size:12px;" onchange="setPaymentMode('${o.id}', this.value)">
+                <option value="Cash" ${o.payment === "Cash" ? "selected" : ""}>Cash</option>
+                <option value="GPay" ${o.payment === "GPay" ? "selected" : ""}>GPay</option>
+                <option value="Pending" ${!o.payment || o.payment === "Pending" ? "selected" : ""}>Not Selected</option>
+              </select>`}</td>
+          <td><b>${money(o.amount)}</b></td>
+          <td>${payPill(o.paymentStatus)}</td>
+          <td>${isLocked
+            ? `<span class="pill locked">Locked ✓</span>`
+            : `<button class="action-link" onclick="markPaid('${o.id}')">Mark Received</button>`}</td>
+        </tr>`;
+      }).join("")}</tbody></table></div>`
+    : `<p class="muted">No ${accView === "today" ? "today" : "accounting"} entries yet.</p>`;
 }
 
+// --- JOB WORKS DETAIL & ACTIONS ---
 function showDetail(id) {
   const o = getOrders().find(x => x.id === id);
   if (!o) return;
   const d = $("jobDetail");
   d.classList.remove("hidden");
-  d.innerHTML = `<div class="panel-title"><div><h2>Order ${escapeHtml(o.id)}</h2><p>${new Date(o.createdAt).toLocaleString()}</p></div><button class="action-link" onclick="$('jobDetail').classList.add('hidden')">Close ✕</button></div><div class="detail-grid">${Object.entries({ "Customer": o.name, "Mobile": o.mobile, "Uploaded file": o.fileName, "Print type": o.printType === "bw" ? "Black & white" : "Colour", "Sides": o.sides, "Paper": o.paper, "Quality": o.quality, "Pages": o.pages, "Copies": o.copies, "Spiral binding": o.spiral ? "Yes" : "No", "Special instructions": o.notes || "None", "Payment mode": o.payment, "UTR": o.utr || "Not provided", "Estimated amount": money(o.amount), "Payment status": o.paymentStatus, "Job status": o.status }).map(([k, v]) => `<div class="detail-item"><small>${k}</small><b>${escapeHtml(v)}</b></div>`).join("")}</div><p class="muted">${escapeHtml(o.fileNote)}</p><div class="detail-actions"><button onclick="printOrder('${o.id}')">Print order summary</button><button class="secondary" onclick="setStatus('${o.id}','Printing')">Mark printing</button><button onclick="setStatus('${o.id}','Completed')">Mark completed</button><button class="secondary" onclick="markPaid('${o.id}')">Confirm payment received</button></div>`;
+  d.innerHTML = `<div class="panel-title"><div><h2>Order ${escapeHtml(o.invoiceId || o.id)}</h2><p>${new Date(o.createdAt).toLocaleString()}</p></div><button class="action-link" onclick="$('jobDetail').classList.add('hidden')">Close ✕</button></div>
+  <div class="detail-grid">${Object.entries({
+    "Customer": o.name, "Mobile": o.mobile, "Source": o.source || "Portal",
+    "File / Job": o.fileName, "Print Type": o.printType === "bw" ? "Black & White" : "Color",
+    "Sides": o.sides === "single" ? "Single Side" : "Front & Back",
+    "Pages": o.pages, "Copies": o.copies, "Spiral Binding": o.spiral ? "Yes (1)" : "No",
+    "Payment Mode": o.payment || "Pending", "Amount": money(o.amount),
+    "Payment Status": o.paymentStatus, "Job Status": o.status
+  }).map(([k, v]) => `<div class="detail-item"><small>${k}</small><b>${escapeHtml(v)}</b></div>`).join("")}</div>
+  <div class="detail-actions">
+    <button onclick="printOrder('${o.id}')">Print Job Slip</button>
+    <button class="secondary" onclick="setStatus('${o.id}','Printing')">Mark Printing</button>
+    <button class="secondary" onclick="setStatus('${o.id}','Completed')">Mark Completed</button>
+    ${o.paymentStatus !== "Received" ? `<button class="secondary" onclick="markPaid('${o.id}')">Mark Payment Received</button>` : `<span class="pill done" style="padding:9px 14px;">Payment Locked ✓</span>`}
+  </div>`;
 }
 
 function updateOrder(id, fn) {
-  const list = getOrders(), i = list.findIndex(o => o.id === id);
+  const list = getOrders();
+  const i = list.findIndex(o => o.id === id);
   if (i < 0) return;
   fn(list[i]);
   saveOrders(list);
   render();
-  showDetail(id);
+  if (!$("jobDetail").classList.contains("hidden")) showDetail(id);
 }
 function setStatus(id, s) { updateOrder(id, o => o.status = s); }
-function markPaid(id) { updateOrder(id, o => { o.paymentStatus = "Received"; o.receivedAmount = o.amount; }); }
-function deleteCustomer(id) {
-  if (!confirm("Remove this customer from the directory?")) return;
-  removeCustomer(id);
-  render();
+function setPaymentMode(id, mode) { updateOrder(id, o => { if (o.paymentStatus !== "Received") o.payment = mode; }); }
+function markPaid(id) {
+  if (!confirm("Confirm payment received? Once marked Received, this accounting entry will be locked.")) return;
+  updateOrder(id, o => {
+    o.paymentStatus = "Received";
+    o.receivedAmount = o.amount;
+    if (!o.payment || o.payment === "Pending") o.payment = "Cash";
+  });
 }
+
 function printOrder(id) {
   const o = getOrders().find(x => x.id === id);
   if (!o) return;
   const w = window.open("", "_blank");
-  w.document.write(`<html><head><title>${o.id}</title></head><body style="font:15px Arial;padding:30px"><h2>RRS FlexoraHub — Job Slip</h2><hr><p>Order: ${escapeHtml(o.id)}</p><p>Customer: ${escapeHtml(o.name)} (${escapeHtml(o.mobile)})</p><p>File: ${escapeHtml(o.fileName)}</p><p>Specs: ${o.printType}, ${o.sides}, ${o.paper}, ${o.quality}</p><p>Pages: ${o.pages} | Copies: ${o.copies} | Spiral: ${o.spiral ? "Yes" : "No"}</p><p>Payment: ${escapeHtml(o.payment)} / ${escapeHtml(o.paymentStatus)}</p><h3>Total: ${money(o.amount)}</h3><p>Instructions: ${escapeHtml(o.notes || "None")}</p><script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.write(`<html><head><title>${escapeHtml(o.invoiceId || o.id)}</title></head><body style="font:15px Arial;padding:30px"><h2>RRS FlexoraHub — Print Job Slip</h2><hr><p><b>Order ID:</b> ${escapeHtml(o.invoiceId || o.id)}</p><p><b>Customer:</b> ${escapeHtml(o.name)} (${escapeHtml(o.mobile)})</p><p><b>File / Job:</b> ${escapeHtml(o.fileName)}</p><p><b>Specs:</b> ${o.printType === "bw" ? "Black & White" : "Color"}, ${o.sides === "single" ? "Single Side" : "Front & Back"}, Spiral: ${o.spiral ? "Yes" : "No"}</p><p><b>Pages:</b> ${o.pages} | <b>Copies:</b> ${o.copies}</p><p><b>Payment:</b> ${escapeHtml(o.payment)} / ${escapeHtml(o.paymentStatus)}</p><h3>Total Amount: ${money(o.amount)}</h3><script>window.onload=()=>window.print()<\/script></body></html>`);
   w.document.close();
 }
 
+// --- MASTER RATES & JOBS ---
+$("savePricesBtn").addEventListener("click", () => {
+  const p = {
+    bw: { single: Math.max(0, +$("rateBwSingle").value || 0), double: Math.max(0, +$("rateBwDouble").value || 0) },
+    color: { single: Math.max(0, +$("rateColSingle").value || 0), double: Math.max(0, +$("rateColDouble").value || 0) },
+    spiral: Math.max(0, +$("rateSpiral").value || 0)
+  };
+  savePrices(p);
+  $("rateMsg").textContent = "Rates saved! Customer Portal will use these rates immediately.";
+  setTimeout(() => $("rateMsg").textContent = "", 3000);
+});
+
+$("addMasterJobForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const list = getMasterJobs();
+  list.push({
+    id: "MJ" + Date.now().toString().slice(-6),
+    jobTitle: $("masterJobTitle").value.trim(),
+    pages: Math.max(1, +$("masterJobPages").value || 1),
+    createdAt: new Date().toISOString()
+  });
+  saveMasterJobs(list);
+  $("addMasterJobForm").reset();
+  render();
+});
+function deleteMasterJob(id) {
+  if (!confirm("Delete this Master Job?")) return;
+  saveMasterJobs(getMasterJobs().filter(j => j.id !== id));
+  render();
+}
+
+// --- CUSTOMERS (Single, Bulk, View, Edit, Delete) ---
 $("addCustomerForm").addEventListener("submit", e => {
   e.preventDefault();
   upsertCustomer($("newCustName").value, $("newCustMobile").value);
   $("addCustomerForm").reset();
   render();
 });
+
+$("bulkAddBtn").addEventListener("click", () => {
+  const raw = $("bulkCustomers").value;
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lines.length) { alert("Paste at least one customer name."); return; }
+  let added = 0;
+  lines.forEach(line => {
+    const parts = line.split(/[,\t]/).map(s => s.trim());
+    if (upsertCustomer(parts[0], parts[1] || "")) added++;
+  });
+  $("bulkCustomers").value = "";
+  alert(`${added} new customer(s) added with sequential IDs.`);
+  render();
+});
+
+function viewCustomer(id) {
+  const c = getCustomers().find(x => x.id === id);
+  if (!c) return;
+  const orders = getOrders().filter(o => (c.mobile && o.mobile === c.mobile) || o.name.toLowerCase() === c.name.toLowerCase());
+  const d = $("customerDetail");
+  d.classList.remove("hidden");
+  d.innerHTML = `<div class="panel-title"><div><h2>Customer ${escapeHtml(c.id)} — ${escapeHtml(c.name)}</h2><p>Mobile: ${escapeHtml(c.mobile || "Not provided")} · ${orders.length} order(s)</p></div><button class="action-link" onclick="$('customerDetail').classList.add('hidden')">Close ✕</button></div>${jobTableRows(orders)}`;
+}
+
+function editCustomer(id) {
+  const list = getCustomers();
+  const c = list.find(x => x.id === id);
+  if (!c) return;
+  const newName = prompt("Edit Customer Name:", c.name);
+  if (newName === null || !newName.trim()) return;
+  const newMobile = prompt("Edit Mobile Number:", c.mobile || "");
+  if (newMobile === null) return;
+  c.name = newName.trim();
+  c.mobile = newMobile.trim();
+  saveCustomers(list);
+  render();
+}
+
+function deleteCustomer(id) {
+  if (!confirm("Delete this customer from directory?")) return;
+  saveCustomers(getCustomers().filter(c => c.id !== id));
+  $("customerDetail").classList.add("hidden");
+  render();
+}
+
 $("search").addEventListener("input", render);
 $("statusFilter").addEventListener("change", render);
 $("custSearch").addEventListener("input", render);
 
 window.showDetail = showDetail;
 window.setStatus = setStatus;
+window.setPaymentMode = setPaymentMode;
 window.markPaid = markPaid;
 window.printOrder = printOrder;
+window.deleteMasterJob = deleteMasterJob;
+window.viewCustomer = viewCustomer;
+window.editCustomer = editCustomer;
 window.deleteCustomer = deleteCustomer;
+
+loadPriceInputs();
 render();
 </script>
 </body>
