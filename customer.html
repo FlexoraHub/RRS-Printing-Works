@@ -818,6 +818,7 @@ $("mPayment").addEventListener("change", () => {
 });
 
 function updateMasterEstimate() {
+  const job = state.masterJobs.find(j => String(j.id) === String($("mJobSelect").value));
   const pages = Math.max(0, +$("mPages").value || 0);
   const copies = Math.max(1, +$("mCopies").value || 1);
   const printType = $("mPrintType").value;
@@ -826,12 +827,29 @@ function updateMasterEstimate() {
 
   const sheetsPerCopy = sides === "double" ? Math.ceil(pages / 2) : pages;
   const totalSheets = sheetsPerCopy * copies;
-  const ratePerSheet = Number(state.prices[printType][sides] || 0);
-  const spiralCost = spiral && pages > 0 ? Number(state.prices.spiral || 0) : 0;
-  const grandTotal = (totalSheets * ratePerSheet) + spiralCost;
+
+  let baseTotal = 0;
+  let spiralCost = 0;
+  let rateLabel = 0;
+
+  if (job && Number(job.basePrice) > 0) {
+    // Use fixed Master Job price set by Admin (e.g. 10 pages = ₹20, Spiral = +₹30)
+    const jobBase = Number(job.basePrice);
+    const jobSpiral = job.spiralPrice !== undefined && job.spiralPrice !== "" ? Number(job.spiralPrice) : Number(state.prices.spiral || 0);
+    baseTotal = jobBase * copies;
+    spiralCost = spiral ? (jobSpiral * copies) : 0;
+    rateLabel = jobBase;
+  } else {
+    // Fallback to global print rates if no fixed basePrice set
+    rateLabel = Number(state.prices[printType][sides] || 0);
+    baseTotal = totalSheets * rateLabel;
+    spiralCost = spiral && pages > 0 ? Number(state.prices.spiral || 0) : 0;
+  }
+
+  const grandTotal = baseTotal + spiralCost;
 
   $("mSumQty").textContent = totalSheets;
-  $("mSumRate").textContent = fmtShort(ratePerSheet);
+  $("mSumRate").textContent = fmtShort(rateLabel);
   $("mSumSpiral").textContent = fmtShort(spiralCost);
   $("mTotal").textContent = fmtShort(grandTotal);
 
