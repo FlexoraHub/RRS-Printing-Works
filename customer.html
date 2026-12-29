@@ -215,13 +215,6 @@
     box-shadow: 0 2px 8px rgba(3, 64, 171, 0.22);
   }
 
-  .submit-row {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 10px;
-    padding-top: 20px;
-    border-top: 1px solid #edf2f7;
-  }
   .submit-btn {
     border: 0;
     border-radius: 10px;
@@ -233,8 +226,10 @@
     cursor: pointer;
     box-shadow: 0 4px 14px rgba(3, 64, 171, 0.25);
     transition: background 0.15s, transform 0.1s;
-    padding: 14px 32px;
-    min-width: 240px;
+    padding: 14px 24px;
+    width: 100%;
+    height: 100%;
+    min-height: 62px;
   }
   .submit-btn:hover { background: var(--primary-hover); }
   .submit-btn:disabled { background: #94a3b8; cursor: wait; box-shadow: none; }
@@ -356,7 +351,6 @@
     .grid-3, .grid-2 { grid-template-columns: 1fr; }
     .summary-box { grid-template-columns: 1fr 1fr; }
     .card-body { padding: 20px 16px 24px; }
-    .submit-btn { width: 100%; min-width: auto; }
     .tabs { padding: 0 12px; }
   }
 </style>
@@ -441,7 +435,32 @@
       </div>
     </div>
 
-    <div class="submit-row">
+    <div id="pUpiBox" class="upi-box hidden">
+      <div>
+        <b>Pay Using GPay / UPI</b> — UPI ID: <strong>9342451882@nyes</strong>
+        <div style="color:#475569;font-size:12px;margin-top:3px;">
+          Payee: <b>ROHITH RAGAV</b> &nbsp;|&nbsp; Amount to pay: <strong id="pUpiAmount" style="color:rgb(3,64,171);">₹0</strong>
+        </div>
+      </div>
+      <a id="pUpiPayBtn" href="#" class="upi-pay-btn">Pay Using UPI ↗</a>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="summary-box">
+        <div class="summary-item"><span>Paper QTY</span><strong id="pSumQty">0</strong></div>
+        <div class="summary-item"><span>Amt / Sheet</span><strong id="pSumRate">₹0</strong></div>
+        <div class="summary-item"><span>Spiral</span><strong id="pSumSpiral">₹0</strong></div>
+        <div class="summary-item"><span>Grand Total</span><strong id="pTotal">₹0</strong></div>
+      </div>
+
+      <div class="pay-box">
+        <label for="pPayment">Payment Method</label>
+        <select id="pPayment">
+          <option value="Cash">Cash</option>
+          <option value="GPay">GPay / UPI</option>
+        </select>
+      </div>
+
       <button type="submit" id="portalSubmitBtn" class="submit-btn">Submit Print Order</button>
     </div>
 
@@ -516,7 +535,7 @@
 
     <div id="mUpiBox" class="upi-box hidden">
       <div>
-        <b>Pay Using GPay / UPI</b> — UPI ID: <strong id="mUpiId">9342451882@nyes</strong>
+        <b>Pay Using GPay / UPI</b> — UPI ID: <strong>9342451882@nyes</strong>
         <div style="color:#475569;font-size:12px;margin-top:3px;">
           Payee: <b>ROHITH RAGAV</b> &nbsp;|&nbsp; Amount to pay: <strong id="mUpiAmount" style="color:rgb(3,64,171);">₹0</strong>
         </div>
@@ -540,7 +559,7 @@
         </select>
       </div>
 
-      <button type="submit" id="masterSubmitBtn" class="submit-btn" style="min-width:auto;height:100%;min-height:62px;">Submit Master Order</button>
+      <button type="submit" id="masterSubmitBtn" class="submit-btn">Submit Master Order</button>
     </div>
 
     <div id="mSuccess" class="success hidden"></div>
@@ -589,6 +608,7 @@ async function loadFromBackend() {
     if (data.prices) state.prices = data.prices;
     loadCustomerSuggestions();
     loadMasterJobsDropdown();
+    updatePortalEstimate();
     updateMasterEstimate();
     $("syncStatus").textContent = "Connected ✓";
     $("syncStatus").className = "sync-pill ok";
@@ -632,6 +652,8 @@ document.querySelectorAll(".tab-item").forEach(btn => {
     if (target === "masterTab") {
       loadMasterJobsDropdown();
       updateMasterEstimate();
+    } else {
+      updatePortalEstimate();
     }
   });
 });
@@ -646,6 +668,7 @@ document.querySelectorAll(".toggle-group").forEach(group => {
       btn.classList.add("active");
       $(targetId).value = btn.dataset.value;
       if (targetId.startsWith("m")) updateMasterEstimate();
+      else updatePortalEstimate();
     });
   });
 });
@@ -662,11 +685,44 @@ $("customerName").addEventListener("input", () => {
   if (match && match.mobile) $("mobile").value = match.mobile;
 });
 
+$("copies").addEventListener("input", updatePortalEstimate);
+$("pPayment").addEventListener("change", () => {
+  $("pUpiBox").classList.toggle("hidden", $("pPayment").value !== "GPay");
+  updatePortalEstimate();
+});
+
+function updatePortalEstimate() {
+  const pages = Math.max(0, +$("pages").value || 0);
+  const copies = Math.max(1, +$("copies").value || 1);
+  const printType = $("printType").value;
+  const sides = $("sides").value;
+  const spiral = $("spiralVal").value === "yes";
+
+  const sheetsPerCopy = sides === "double" ? Math.ceil(pages / 2) : pages;
+  const totalSheets = sheetsPerCopy * copies;
+  const ratePerSheet = Number(state.prices[printType][sides] || 0);
+  const spiralCost = spiral && pages > 0 ? Number(state.prices.spiral || 0) : 0;
+  const grandTotal = (totalSheets * ratePerSheet) + spiralCost;
+
+  $("pSumQty").textContent = totalSheets;
+  $("pSumRate").textContent = fmtShort(ratePerSheet);
+  $("pSumSpiral").textContent = fmtShort(spiralCost);
+  $("pTotal").textContent = fmtShort(grandTotal);
+
+  $("pUpiAmount").textContent = fmtShort(grandTotal);
+  const formattedAmt = Number(grandTotal).toFixed(2);
+  const pn = encodeURIComponent("ROHITH RAGAV");
+  const tn = encodeURIComponent("RRS FlexoraHub Print Order");
+  $("pUpiPayBtn").href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${pn}&am=${formattedAmt}&cu=INR&tn=${tn}`;
+  return grandTotal;
+}
+
 $("file").addEventListener("change", async e => {
   selectedFiles = Array.from(e.target.files || []);
   if (!selectedFiles.length) {
     $("pages").value = 0;
     $("fileInfo").textContent = "No file selected yet.";
+    updatePortalEstimate();
     return;
   }
   $("fileInfo").textContent = "Counting pages / images...";
@@ -697,6 +753,7 @@ $("file").addEventListener("change", async e => {
     }
   }
   $("pages").value = totalPages;
+  updatePortalEstimate();
   const labels = [];
   if (pdfCount) labels.push(`${pdfCount} PDF`);
   if (imgCount) labels.push(`${imgCount} Image${imgCount > 1 ? "s" : ""}`);
@@ -725,11 +782,8 @@ $("orderForm").addEventListener("submit", async e => {
     const printType = $("printType").value;
     const sides = $("sides").value;
     const spiral = $("spiralVal").value === "yes";
-
-    const sheetsPerCopy = sides === "double" ? Math.ceil(pages / 2) : pages;
-    const ratePerSheet = Number(state.prices[printType][sides] || 0);
-    const spiralCost = spiral ? Number(state.prices.spiral || 0) : 0;
-    const amount = (sheetsPerCopy * copies * ratePerSheet) + spiralCost;
+    const payment = $("pPayment").value;
+    const amount = updatePortalEstimate();
 
     const encodedFiles = await Promise.all(selectedFiles.map(fileToBase64));
 
@@ -741,7 +795,7 @@ $("orderForm").addEventListener("submit", async e => {
       fileName: selectedFiles.map(f => f.name).join(", "),
       files: encodedFiles,
       printType, sides, pages, copies, spiral,
-      payment: "Pending",
+      payment,
       amount,
       paymentStatus: "Pending",
       receivedAmount: 0
@@ -750,11 +804,13 @@ $("orderForm").addEventListener("submit", async e => {
     if (!resp.ok) throw new Error(resp.error || "Upload failed");
 
     $("success").classList.remove("hidden");
-    $("success").innerHTML = `Print order <b>${escapeHtml(resp.invoiceId)}</b> submitted &amp; file(s) uploaded! (${pages} page(s) × ${copies} cop${copies > 1 ? "ies" : "y"}).`;
+    $("success").innerHTML = `Print order <b>${escapeHtml(resp.invoiceId)}</b> submitted! Total: <b>${fmtShort(amount)}</b> (${escapeHtml(payment)}).`;
     $("orderForm").reset();
     $("pages").value = 0;
     selectedFiles = [];
     $("fileInfo").textContent = "No file selected yet.";
+    $("pUpiBox").classList.add("hidden");
+    updatePortalEstimate();
     await loadFromBackend();
   } catch (err) {
     $("errorBox").classList.remove("hidden");
@@ -833,14 +889,12 @@ function updateMasterEstimate() {
   let rateLabel = 0;
 
   if (job && Number(job.basePrice) > 0) {
-    // Use fixed Master Job price set by Admin (e.g. 10 pages = ₹20, Spiral = +₹30)
     const jobBase = Number(job.basePrice);
     const jobSpiral = job.spiralPrice !== undefined && job.spiralPrice !== "" ? Number(job.spiralPrice) : Number(state.prices.spiral || 0);
     baseTotal = jobBase * copies;
     spiralCost = spiral ? (jobSpiral * copies) : 0;
     rateLabel = jobBase;
   } else {
-    // Fallback to global print rates if no fixed basePrice set
     rateLabel = Number(state.prices[printType][sides] || 0);
     baseTotal = totalSheets * rateLabel;
     spiralCost = spiral && pages > 0 ? Number(state.prices.spiral || 0) : 0;
@@ -897,7 +951,7 @@ $("masterForm").addEventListener("submit", async e => {
       printType, sides, pages, copies, spiral,
       payment,
       amount,
-      paymentStatus: payment === "GPay" ? "Pending" : "Pending",
+      paymentStatus: "Pending",
       receivedAmount: 0
     });
 
@@ -915,7 +969,6 @@ $("masterForm").addEventListener("submit", async e => {
   }
 });
 
-$("mUpiId").textContent = UPI_ID;
 loadFromBackend();
 </script>
 </body>
