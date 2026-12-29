@@ -370,6 +370,8 @@
     .utility-bar { padding: 8px 12px; justify-content: center; }
   }
 </style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
 <body>
 
@@ -617,35 +619,113 @@ function defaultRateForOrder(o) {
   return o.sides === "double" ? Number(p.bw.double) : Number(p.bw.single);
 }
 
-async function loadFromBackend() {
-  try {
-    $("syncStatus").textContent = "Syncing...";
-    $("syncStatus").className = "sync-pill";
-    const res = await fetch(`${WEBAPP_URL}?action=getAll&_=${Date.now()}`);
-    const data = await res.json();
-    if (!data.ok) throw new Error(data.error || "Load failed");
-    state.orders = data.orders || [];
-    state.customers = data.customers || [];
-    state.masterJobs = data.masterJobs || [];
-    if (data.prices) state.prices = data.prices;
+const firebaseConfig = {
+  apiKey: "AIzaSyB_9G6pvVExyoWj8CAQ_GjymaTwp5o0z2s",
+  authDomain: "rrs-print-desk.firebaseapp.com",
+  databaseURL: "https://rrs-print-desk-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "rrs-print-desk",
+  storageBucket: "rrs-print-desk.firebasestorage.app",
+  messagingSenderId: "256211708479",
+  appId: "1:256211708479:web:e5bc2b6f0872b1bb99a68a",
+  measurementId: "G-76TR3CKYR3"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database().ref("printDesk");
+
+function objToArr(val) {
+  if (!val) return [];
+  if (Array.isArray(val)) return val.filter(Boolean);
+  return Object.keys(val).map(k => ({ ...val[k], _key: k }));
+}
+
+function loadFromBackend() {
+  $("syncStatus").textContent = "Connecting...";
+  $("syncStatus").className = "sync-pill";
+  db.on("value", snap => {
+    const data = snap.val() || {};
+    state.orders = objToArr(data.orders).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    state.customers = objToArr(data.customers).sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")));
+    state.masterJobs = objToArr(data.masterJobs);
+    if (data.prices && data.prices.bw && data.prices.color) state.prices = data.prices;
     loadPriceInputs();
     render();
-    $("syncStatus").textContent = "Live ✓";
+    $("syncStatus").textContent = "Firebase Live ✓";
     $("syncStatus").className = "sync-pill ok";
-  } catch (err) {
+  }, err => {
     $("syncStatus").textContent = "Error";
     $("syncStatus").className = "sync-pill err";
     console.error(err);
+  });
+}
+
+async function upsertCustomerFB(name, mobile) {
+  const cleanName = String(name || "").trim();
+  const cleanMobile = String(mobile || "").trim();
+  if (!cleanName) return false;
+  const list = state.customers || [];
+  let maxId = 0;
+  for (const c of list) {
+    const num = parseInt(String(c.id || "").replace(/\D/g, ""), 10);
+    if (!isNaN(num) && num < 100000 && num > maxId) maxId = num;
+    if (String(c.name || "").toLowerCase() === cleanName.toLowerCase() || (cleanMobile && String(c.mobile) === cleanMobile)) {
+      const key = c._key || c.id;
+      await db.child("customers/" + key).update({ name: cleanName, mobile: cleanMobile || c.mobile || "" });
+      return false;
+    }
   }
+  const nextId = String(maxId + 1).padStart(3, "0");
+  await db.child("customers/" + nextId).set({
+    id: nextId, name: cleanName, mobile: cleanMobile, createdAt: new Date().toISOString()
+  });
+  return true;
 }
 
 async function postToBackend(payload) {
-  const res = await fetch(WEBAPP_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload)
-  });
-  return await res.json();
+  const action = payload.action;
+  if (action === "updateOrder") {
+    await db.child("orders/" + payload.id).update(payload.updates || {});
+    return { ok: true };
+  }
+  if (action === "savePrices") {
+    await db.child("prices").set(payload.prices);
+    return { ok: true };
+  }
+  if (action === "addMasterJob") {
+    const id = "MJ" + Date.now().toString().slice(-6);
+    await db.child("masterJobs/" + id).set({
+      id,
+      jobTitle: payload.jobTitle,
+      pages: Number(payload.pages) || 1,
+      basePrice: Number(payload.basePrice) || 0,
+      spiralPrice: Number(payload.spiralPrice) || 0,
+      createdAt: new Date().toISOString()
+    });
+    return { ok: true, id };
+  }
+  if (action === "deleteMasterJob") {
+    await db.child("masterJobs/" + payload.id).remove();
+    return { ok: true };
+  }
+  if (action === "upsertCustomer") {
+    const added = await upsertCustomerFB(payload.name, payload.mobile);
+    return { ok: true, added };
+  }
+  if (action === "bulkCustomers") {
+    let added = 0;
+    for (const c of (payload.list || [])) {
+      if (await upsertCustomerFB(c.name, c.mobile)) added++;
+    }
+    return { ok: true, added };
+  }
+  if (action === "editCustomer") {
+    await db.child("customers/" + payload.id).update({ name: payload.name, mobile: payload.mobile || "" });
+    return { ok: true };
+  }
+  if (action === "deleteCustomer") {
+    await db.child("customers/" + payload.id).remove();
+    return { ok: true };
+  }
+  return { ok: false, error: "Unknown action" };
 }
 
 function go(tab) {
