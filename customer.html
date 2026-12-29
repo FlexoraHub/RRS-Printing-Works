@@ -82,6 +82,16 @@
     color: var(--primary);
     border-bottom-color: var(--primary);
   }
+  .sync-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #f1f5f9;
+  }
+  .sync-pill.ok { background: #e9f7ee; color: #166534; }
+  .sync-pill.err { background: #fef2f2; color: #b91c1c; }
 
   .card-body { padding: 26px 32px 34px; }
   .section-title {
@@ -107,9 +117,7 @@
     gap: 20px 24px;
     margin-bottom: 22px;
   }
-  .field {
-    position: relative;
-  }
+  .field { position: relative; }
   .field label.lbl {
     display: block;
     font-size: 13px;
@@ -155,7 +163,6 @@
     line-height: 1.45;
   }
 
-  /* Live Searchable Suggestion Dropdown (like Bus Route Form) */
   .suggest-list {
     position: absolute;
     top: calc(100% + 2px);
@@ -179,14 +186,8 @@
     font-size: 13px;
   }
   .suggest-item:last-child { border-bottom: 0; }
-  .suggest-item:hover {
-    background: #eef4ff;
-    color: var(--primary);
-  }
-  .suggest-item small {
-    color: var(--muted);
-    font-size: 11.5px;
-  }
+  .suggest-item:hover { background: #eef4ff; color: var(--primary); }
+  .suggest-item small { color: var(--muted); font-size: 11.5px; }
 
   .toggle-group {
     display: grid;
@@ -206,10 +207,7 @@
     transition: all 0.15s ease;
     text-align: center;
   }
-  .toggle-btn:hover {
-    border-color: var(--primary);
-    color: var(--primary);
-  }
+  .toggle-btn:hover { border-color: var(--primary); color: var(--primary); }
   .toggle-btn.active {
     background: var(--primary);
     border-color: var(--primary);
@@ -239,9 +237,8 @@
     min-width: 240px;
   }
   .submit-btn:hover { background: var(--primary-hover); }
-  .submit-btn:active { transform: scale(0.99); }
+  .submit-btn:disabled { background: #94a3b8; cursor: wait; box-shadow: none; }
 
-  /* Master Orders Summary & UPI Bar */
   .bottom-bar {
     display: grid;
     grid-template-columns: 1.55fr 1fr 0.95fr;
@@ -322,7 +319,6 @@
     align-items: center;
     gap: 6px;
     box-shadow: 0 3px 10px rgba(3, 64, 171, 0.2);
-    cursor: pointer;
   }
   .upi-pay-btn:hover { background: var(--primary-hover); }
 
@@ -335,15 +331,14 @@
     color: #166534;
     font-size: 13px;
   }
-  .empty-note {
-    background: #f8fafc;
-    border: 1px dashed #cbd5e1;
+  .error-box {
+    margin-top: 18px;
+    padding: 14px 16px;
     border-radius: 10px;
-    padding: 16px;
-    text-align: center;
-    color: var(--muted);
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
     font-size: 13px;
-    margin-bottom: 18px;
   }
   .hidden { display: none !important; }
   footer {
@@ -379,9 +374,10 @@
       <button type="button" class="tab-item active" data-tab="portalTab">Printer Job Portal</button>
       <button type="button" class="tab-item" data-tab="masterTab">Master Orders</button>
     </div>
+    <span id="syncStatus" class="sync-pill">Syncing...</span>
   </div>
 
-  <!-- TAB 1: PRINTER JOB PORTAL (Upload Only, Locked Page Count, No Amount Shown) -->
+  <!-- TAB 1: PRINTER JOB PORTAL -->
   <form id="orderForm" class="card-body tab-view">
     <h1 class="section-title">Printer Job Entry</h1>
 
@@ -400,7 +396,7 @@
       <div class="field">
         <label class="lbl" for="file">Upload Document <span style="font-weight:400;color:#64748b">(PDF, Images, Docs)</span></label>
         <input id="file" type="file" required multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt">
-        <div id="fileInfo" class="file-meta">No file selected yet.</div>
+        <div id="fileInfo" class="file-meta">No file selected yet. Files are stored securely for 7 days.</div>
       </div>
     </div>
 
@@ -446,17 +442,17 @@
     </div>
 
     <div class="submit-row">
-      <button type="submit" class="submit-btn">Submit Print Order</button>
+      <button type="submit" id="portalSubmitBtn" class="submit-btn">Submit Print Order</button>
     </div>
 
     <div id="success" class="success hidden"></div>
+    <div id="errorBox" class="error-box hidden"></div>
   </form>
 
-  <!-- TAB 2: MASTER ORDERS (Live Search Customer Name -> Mobile -> Admin Job -> Select Options -> Auto Total -> Pay UPI / Cash) -->
+  <!-- TAB 2: MASTER ORDERS -->
   <form id="masterForm" class="card-body tab-view hidden">
     <h1 class="section-title">Master Orders</h1>
 
-    <!-- Row 1: Searchable Customer Name (live prefix/sequence suggest) + Mobile Number -->
     <div class="grid-2">
       <div class="field">
         <label class="lbl" for="mCustomerName">Customer Name</label>
@@ -470,7 +466,6 @@
       </div>
     </div>
 
-    <!-- Row 2: Master Job Selection (from Admin) + Locked Page Count + Copies -->
     <div class="grid-3">
       <div class="field">
         <label class="lbl" for="mJobSelect">Select Job Work</label>
@@ -490,7 +485,6 @@
       </div>
     </div>
 
-    <!-- Row 3: Print Color + Print Side + Binding / Spiral -->
     <div class="grid-3">
       <div class="field">
         <label class="lbl">Print Color</label>
@@ -520,7 +514,6 @@
       </div>
     </div>
 
-    <!-- UPI Direct Pay Box (shown when GPay selected) -->
     <div id="mUpiBox" class="upi-box hidden">
       <div>
         <b>Pay Using GPay / UPI</b> — UPI ID: <strong id="mUpiId">9342451882@nyes</strong>
@@ -531,25 +524,12 @@
       <a id="mUpiPayBtn" href="#" class="upi-pay-btn">Pay Using UPI ↗</a>
     </div>
 
-    <!-- Bottom Summary Bar -->
     <div class="bottom-bar">
       <div class="summary-box">
-        <div class="summary-item">
-          <span>Paper QTY</span>
-          <strong id="mSumQty">0</strong>
-        </div>
-        <div class="summary-item">
-          <span>Amt / Sheet</span>
-          <strong id="mSumRate">₹0</strong>
-        </div>
-        <div class="summary-item">
-          <span>Spiral</span>
-          <strong id="mSumSpiral">₹0</strong>
-        </div>
-        <div class="summary-item">
-          <span>Grand Total</span>
-          <strong id="mTotal">₹0</strong>
-        </div>
+        <div class="summary-item"><span>Paper QTY</span><strong id="mSumQty">0</strong></div>
+        <div class="summary-item"><span>Amt / Sheet</span><strong id="mSumRate">₹0</strong></div>
+        <div class="summary-item"><span>Spiral</span><strong id="mSumSpiral">₹0</strong></div>
+        <div class="summary-item"><span>Grand Total</span><strong id="mTotal">₹0</strong></div>
       </div>
 
       <div class="pay-box">
@@ -560,71 +540,33 @@
         </select>
       </div>
 
-      <button type="submit" class="submit-btn" style="min-width:auto;height:100%;min-height:62px;">Submit Master Order</button>
+      <button type="submit" id="masterSubmitBtn" class="submit-btn" style="min-width:auto;height:100%;min-height:62px;">Submit Master Order</button>
     </div>
 
     <div id="mSuccess" class="success hidden"></div>
+    <div id="mError" class="error-box hidden"></div>
   </form>
 </div>
 
 <footer>RRS FlexoraHub · Print • Design • Tech • Solutions</footer>
 
 <script>
-const STORE_KEY = "rrs_printdesk_orders_v1";
-const CUST_KEY = "rrs_printdesk_customers_v1";
-const PRICES_KEY = "rrs_printdesk_prices_v1";
-const MASTER_KEY = "rrs_printdesk_master_orders_v1";
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzTEEHe0_YpBrIz7_0_X8wYt8dGHqLi8NuC6jKd5e0jeKH9yIjv1oB8j15sVte4r1IP2A/exec";
 const UPI_ID = "9342451882@nyes";
 
-const DEFAULT_PRICES = {
-  bw: { single: 2, double: 3 },
-  color: { single: 10, double: 18 },
-  spiral: 40
+let state = {
+  customers: [],
+  masterJobs: [],
+  prices: { bw: { single: 2, double: 3 }, color: { single: 10, double: 18 }, spiral: 40 }
 };
 
-function getPrices() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(PRICES_KEY) || "null");
-    if (saved && saved.bw && saved.color) return saved;
-  } catch (e) {}
-  return DEFAULT_PRICES;
+const $ = id => document.getElementById(id);
+let selectedFiles = [];
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
-function getOrders() {
-  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); }
-  catch (e) { return []; }
-}
-function saveOrders(list) { localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
-function getCustomers() {
-  try { return JSON.parse(localStorage.getItem(CUST_KEY) || "[]"); }
-  catch (e) { return []; }
-}
-function saveCustomers(list) { localStorage.setItem(CUST_KEY, JSON.stringify(list)); }
-function getMasterJobs() {
-  try { return JSON.parse(localStorage.getItem(MASTER_KEY) || "[]"); }
-  catch (e) { return []; }
-}
-function upsertCustomer(name, mobile) {
-  const cleanName = String(name || "").trim();
-  const cleanMobile = String(mobile || "").trim();
-  if (!cleanName) return;
-  const list = getCustomers();
-  const idx = list.findIndex(
-    c => c.name.toLowerCase() === cleanName.toLowerCase() || (cleanMobile && c.mobile === cleanMobile)
-  );
-  if (idx >= 0) {
-    list[idx].name = cleanName;
-    if (cleanMobile) list[idx].mobile = cleanMobile;
-    list[idx].lastOrderAt = new Date().toISOString();
-  } else {
-    list.unshift({
-      id: "CUS" + Date.now().toString().slice(-6),
-      name: cleanName,
-      mobile: cleanMobile,
-      createdAt: new Date().toISOString()
-    });
-  }
-  saveCustomers(list);
-}
+
 function fmtShort(n) {
   const v = Number(n || 0);
   return "₹" + (Number.isInteger(v) ? v : v.toFixed(2));
@@ -635,11 +577,48 @@ function escapeHtml(s) {
   }[c]));
 }
 
-const $ = id => document.getElementById(id);
-let selectedFiles = [];
+async function loadFromBackend() {
+  try {
+    $("syncStatus").textContent = "Syncing...";
+    $("syncStatus").className = "sync-pill";
+    const res = await fetch(`${WEBAPP_URL}?action=getAll&_=${Date.now()}`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Failed to load");
+    state.customers = data.customers || [];
+    state.masterJobs = data.masterJobs || [];
+    if (data.prices) state.prices = data.prices;
+    loadCustomerSuggestions();
+    loadMasterJobsDropdown();
+    updateMasterEstimate();
+    $("syncStatus").textContent = "Connected ✓";
+    $("syncStatus").className = "sync-pill ok";
+  } catch (err) {
+    $("syncStatus").textContent = "Offline / Error";
+    $("syncStatus").className = "sync-pill err";
+    console.error(err);
+  }
+}
 
-if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+async function postToBackend(payload) {
+  const res = await fetch(WEBAPP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  return await res.json();
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || "");
+      const base64 = result.includes(",") ? result.split(",")[1] : result;
+      resolve({ name: file.name, mimeType: file.type || "application/octet-stream", data: base64 });
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
 // Tab switching
@@ -657,7 +636,7 @@ document.querySelectorAll(".tab-item").forEach(btn => {
   });
 });
 
-// Toggle button group logic (works for BOTH tabs)
+// Toggle buttons
 document.querySelectorAll(".toggle-group").forEach(group => {
   const targetId = group.dataset.target;
   const buttons = group.querySelectorAll(".toggle-btn");
@@ -673,14 +652,13 @@ document.querySelectorAll(".toggle-group").forEach(group => {
 
 // --- TAB 1: PRINTER JOB PORTAL ---
 function loadCustomerSuggestions() {
-  const list = getCustomers();
-  $("customerSuggestions").innerHTML = list
-    .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.mobile)}</option>`)
+  $("customerSuggestions").innerHTML = state.customers
+    .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.mobile || "")}</option>`)
     .join("");
 }
 $("customerName").addEventListener("input", () => {
   const val = $("customerName").value.trim().toLowerCase();
-  const match = getCustomers().find(c => c.name.toLowerCase() === val);
+  const match = state.customers.find(c => String(c.name).toLowerCase() === val);
   if (match && match.mobile) $("mobile").value = match.mobile;
 });
 
@@ -727,72 +705,77 @@ $("file").addEventListener("change", async e => {
     (summaryParts.length ? `<br><span style="color:#64748b">${escapeHtml(summaryParts.slice(0, 3).join(", "))}${summaryParts.length > 3 ? " ..." : ""}</span>` : "");
 });
 
-$("orderForm").addEventListener("submit", e => {
+$("orderForm").addEventListener("submit", async e => {
   e.preventDefault();
+  $("success").classList.add("hidden");
+  $("errorBox").classList.add("hidden");
+
   if (!selectedFiles.length) { alert("Please upload at least one document or image."); return; }
   const name = $("customerName").value.trim();
   const mobile = $("mobile").value.trim();
   if (!/^[0-9+\-\s]{10,15}$/.test(mobile)) { alert("Please enter a valid mobile number."); return; }
 
-  const pages = Math.max(1, +$("pages").value || 1);
-  const copies = Math.max(1, +$("copies").value || 1);
-  const printType = $("printType").value;
-  const sides = $("sides").value;
-  const spiral = $("spiralVal").value === "yes";
+  const btn = $("portalSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Uploading to Drive...";
 
-  const prices = getPrices();
-  const sheetsPerCopy = sides === "double" ? Math.ceil(pages / 2) : pages;
-  const ratePerSheet = Number(prices[printType][sides] || 0);
-  const spiralCost = spiral ? Number(prices.spiral || 0) : 0; // 1 spiral per customer
-  const amount = (sheetsPerCopy * copies * ratePerSheet) + spiralCost;
+  try {
+    const pages = Math.max(1, +$("pages").value || 1);
+    const copies = Math.max(1, +$("copies").value || 1);
+    const printType = $("printType").value;
+    const sides = $("sides").value;
+    const spiral = $("spiralVal").value === "yes";
 
-  const existed = getCustomers().some(c => c.name.toLowerCase() === name.toLowerCase() || c.mobile === mobile);
-  upsertCustomer(name, mobile);
-  loadCustomerSuggestions();
+    const sheetsPerCopy = sides === "double" ? Math.ceil(pages / 2) : pages;
+    const ratePerSheet = Number(state.prices[printType][sides] || 0);
+    const spiralCost = spiral ? Number(state.prices.spiral || 0) : 0;
+    const amount = (sheetsPerCopy * copies * ratePerSheet) + spiralCost;
 
-  const order = {
-    id: "PR" + Date.now().toString().slice(-8),
-    source: "Portal",
-    createdAt: new Date().toISOString(),
-    name,
-    mobile,
-    fileName: selectedFiles.map(f => f.name).join(", "),
-    fileSize: selectedFiles.reduce((s, f) => s + f.size, 0),
-    fileNote: `${selectedFiles.length} file(s) uploaded by customer.`,
-    printType, sides, paper: "A4", quality: "normal",
-    pages, copies, spiral, notes: "",
-    payment: "Pending", utr: "", amount,
-    status: "New", paymentStatus: "Pending", receivedAmount: 0
-  };
+    const encodedFiles = await Promise.all(selectedFiles.map(fileToBase64));
 
-  const list = getOrders();
-  list.unshift(order);
-  saveOrders(list);
+    const resp = await postToBackend({
+      action: "submitOrder",
+      source: "Portal",
+      name,
+      mobile,
+      fileName: selectedFiles.map(f => f.name).join(", "),
+      files: encodedFiles,
+      printType, sides, pages, copies, spiral,
+      payment: "Pending",
+      amount,
+      paymentStatus: "Pending",
+      receivedAmount: 0
+    });
 
-  $("success").classList.remove("hidden");
-  $("success").innerHTML = `Print order <b>${escapeHtml(order.id)}</b> submitted successfully! (${pages} page(s) × ${copies} cop${copies > 1 ? "ies" : "y"}).${!existed ? " <br><small>New customer added to records.</small>" : ""}`;
+    if (!resp.ok) throw new Error(resp.error || "Upload failed");
+
+    $("success").classList.remove("hidden");
+    $("success").innerHTML = `Print order <b>${escapeHtml(resp.invoiceId)}</b> submitted &amp; file(s) uploaded! (${pages} page(s) × ${copies} cop${copies > 1 ? "ies" : "y"}).`;
+    $("orderForm").reset();
+    $("pages").value = 0;
+    selectedFiles = [];
+    $("fileInfo").textContent = "No file selected yet.";
+    await loadFromBackend();
+  } catch (err) {
+    $("errorBox").classList.remove("hidden");
+    $("errorBox").textContent = "Error submitting order: " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Submit Print Order";
+  }
 });
 
-// --- TAB 2: MASTER ORDERS (Live Search Suggestions + Auto Price + Direct UPI) ---
+// --- TAB 2: MASTER ORDERS ---
 const mNameInput = $("mCustomerName");
 const mSuggestList = $("mSuggestList");
 
 function renderCustomerSuggest(query) {
   const q = String(query || "").trim().toLowerCase();
-  const all = getCustomers();
-  if (!q) {
-    mSuggestList.classList.add("hidden");
-    return;
-  }
-  // Prefix matches first, then contains matches (like bus route search)
-  const starts = all.filter(c => c.name.toLowerCase().startsWith(q));
-  const includes = all.filter(c => !c.name.toLowerCase().startsWith(q) && c.name.toLowerCase().includes(q));
+  if (!q) { mSuggestList.classList.add("hidden"); return; }
+  const starts = state.customers.filter(c => String(c.name).toLowerCase().startsWith(q));
+  const includes = state.customers.filter(c => !String(c.name).toLowerCase().startsWith(q) && String(c.name).toLowerCase().includes(q));
   const matches = [...starts, ...includes].slice(0, 8);
-
-  if (!matches.length) {
-    mSuggestList.classList.add("hidden");
-    return;
-  }
+  if (!matches.length) { mSuggestList.classList.add("hidden"); return; }
   mSuggestList.innerHTML = matches.map(c =>
     `<div class="suggest-item" data-name="${escapeHtml(c.name)}" data-mobile="${escapeHtml(c.mobile || "")}">
       <span><b>${escapeHtml(c.name)}</b></span>
@@ -800,7 +783,6 @@ function renderCustomerSuggest(query) {
     </div>`
   ).join("");
   mSuggestList.classList.remove("hidden");
-
   mSuggestList.querySelectorAll(".suggest-item").forEach(item => {
     item.addEventListener("mousedown", e => {
       e.preventDefault();
@@ -810,28 +792,25 @@ function renderCustomerSuggest(query) {
     });
   });
 }
-
 mNameInput.addEventListener("input", () => renderCustomerSuggest(mNameInput.value));
 mNameInput.addEventListener("focus", () => renderCustomerSuggest(mNameInput.value));
 mNameInput.addEventListener("blur", () => setTimeout(() => mSuggestList.classList.add("hidden"), 150));
 
 function loadMasterJobsDropdown() {
-  const jobs = getMasterJobs();
   const sel = $("mJobSelect");
   const prev = sel.value;
   sel.innerHTML = `<option value="">-- Select Master Job --</option>` +
-    jobs.map(j => `<option value="${escapeHtml(j.id)}">${escapeHtml(j.jobTitle)} (${escapeHtml(j.pages)} pages)</option>`).join("");
-  if (jobs.some(j => j.id === prev)) sel.value = prev;
-  const selected = jobs.find(j => j.id === sel.value);
+    state.masterJobs.map(j => `<option value="${escapeHtml(j.id)}">${escapeHtml(j.jobTitle)} (${escapeHtml(j.pages)} pages)</option>`).join("");
+  if (state.masterJobs.some(j => String(j.id) === String(prev))) sel.value = prev;
+  const selected = state.masterJobs.find(j => String(j.id) === String(sel.value));
   $("mPages").value = selected ? Number(selected.pages || 0) : 0;
 }
 
 $("mJobSelect").addEventListener("change", () => {
-  const job = getMasterJobs().find(j => j.id === $("mJobSelect").value);
+  const job = state.masterJobs.find(j => String(j.id) === String($("mJobSelect").value));
   $("mPages").value = job ? Number(job.pages || 0) : 0;
   updateMasterEstimate();
 });
-
 $("mCopies").addEventListener("input", updateMasterEstimate);
 $("mPayment").addEventListener("change", () => {
   $("mUpiBox").classList.toggle("hidden", $("mPayment").value !== "GPay");
@@ -845,11 +824,10 @@ function updateMasterEstimate() {
   const sides = $("mSides").value;
   const spiral = $("mSpiralVal").value === "yes";
 
-  const prices = getPrices();
   const sheetsPerCopy = sides === "double" ? Math.ceil(pages / 2) : pages;
   const totalSheets = sheetsPerCopy * copies;
-  const ratePerSheet = Number(prices[printType][sides] || 0);
-  const spiralCost = spiral && pages > 0 ? Number(prices.spiral || 0) : 0; // 1 spiral per customer
+  const ratePerSheet = Number(state.prices[printType][sides] || 0);
+  const spiralCost = spiral && pages > 0 ? Number(state.prices.spiral || 0) : 0;
   const grandTotal = (totalSheets * ratePerSheet) + spiralCost;
 
   $("mSumQty").textContent = totalSheets;
@@ -863,63 +841,64 @@ function updateMasterEstimate() {
   const jobText = $("mJobSelect").options[$("mJobSelect").selectedIndex]?.text || "Master Order";
   const tn = encodeURIComponent(`RRS ${jobText}`);
   $("mUpiPayBtn").href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${pn}&am=${formattedAmt}&cu=INR&tn=${tn}`;
-
   return grandTotal;
 }
 
-// Submit Master Order to Admin Dashboard
-$("masterForm").addEventListener("submit", e => {
+$("masterForm").addEventListener("submit", async e => {
   e.preventDefault();
+  $("mSuccess").classList.add("hidden");
+  $("mError").classList.add("hidden");
+
   const name = mNameInput.value.trim();
   const mobile = $("mMobile").value.trim();
-  const job = getMasterJobs().find(j => j.id === $("mJobSelect").value);
-
+  const job = state.masterJobs.find(j => String(j.id) === String($("mJobSelect").value));
   if (!name) { alert("Please enter your name."); return; }
   if (!/^[0-9+\-\s]{10,15}$/.test(mobile)) { alert("Please enter a valid mobile number."); return; }
   if (!job) { alert("Please select a Master Job work."); return; }
 
-  const pages = Number(job.pages || 0);
-  const copies = Math.max(1, +$("mCopies").value || 1);
-  const printType = $("mPrintType").value;
-  const sides = $("mSides").value;
-  const spiral = $("mSpiralVal").value === "yes";
-  const payment = $("mPayment").value;
-  const amount = updateMasterEstimate();
+  const btn = $("masterSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Submitting...";
 
-  upsertCustomer(name, mobile);
-  loadCustomerSuggestions();
+  try {
+    const pages = Number(job.pages || 0);
+    const copies = Math.max(1, +$("mCopies").value || 1);
+    const printType = $("mPrintType").value;
+    const sides = $("mSides").value;
+    const spiral = $("mSpiralVal").value === "yes";
+    const payment = $("mPayment").value;
+    const amount = updateMasterEstimate();
 
-  const order = {
-    id: "MO" + Date.now().toString().slice(-8),
-    source: "Master Order",
-    createdAt: new Date().toISOString(),
-    name,
-    mobile,
-    fileName: job.jobTitle,
-    fileSize: 0,
-    fileNote: `Master Order: ${job.jobTitle} (${pages} pages)`,
-    printType, sides, paper: "A4", quality: "normal",
-    pages, copies, spiral, notes: "",
-    payment,
-    utr: "",
-    amount,
-    status: "New",
-    paymentStatus: payment === "GPay" ? "Paid (UPI)" : "Pending Cash",
-    receivedAmount: payment === "GPay" ? amount : 0
-  };
+    const resp = await postToBackend({
+      action: "submitOrder",
+      source: "Master Order",
+      name,
+      mobile,
+      fileName: job.jobTitle,
+      files: [],
+      printType, sides, pages, copies, spiral,
+      payment,
+      amount,
+      paymentStatus: payment === "GPay" ? "Pending" : "Pending",
+      receivedAmount: 0
+    });
 
-  const list = getOrders();
-  list.unshift(order);
-  saveOrders(list);
+    if (!resp.ok) throw new Error(resp.error || "Submit failed");
 
-  $("mSuccess").classList.remove("hidden");
-  $("mSuccess").innerHTML = `Master order <b>${escapeHtml(order.id)}</b> submitted! Total: <b>${fmtShort(amount)}</b> (${escapeHtml(payment)}).`;
+    $("mSuccess").classList.remove("hidden");
+    $("mSuccess").innerHTML = `Master order <b>${escapeHtml(resp.invoiceId)}</b> submitted! Total: <b>${fmtShort(amount)}</b> (${escapeHtml(payment)}).`;
+    await loadFromBackend();
+  } catch (err) {
+    $("mError").classList.remove("hidden");
+    $("mError").textContent = "Error: " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Submit Master Order";
+  }
 });
 
 $("mUpiId").textContent = UPI_ID;
-loadCustomerSuggestions();
-loadMasterJobsDropdown();
-updateMasterEstimate();
+loadFromBackend();
 </script>
 </body>
 </html>
