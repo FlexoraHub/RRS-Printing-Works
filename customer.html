@@ -677,8 +677,16 @@ async function postToBackend(payload) {
       uploadedUrls = await uploadFilesToDrive(payload);
     }
     const ordSnap = await db.child("orders").once("value");
-    const ordCount = ordSnap.numChildren();
-    const invoiceId = "RRS-INV-" + String(ordCount + 1).padStart(3, "0");
+    let maxInvNum = 224;
+    ordSnap.forEach(child => {
+      const val = child.val() || {};
+      const m = String(val.invoiceId || "").match(/^RRS-(\d+)$/i);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxInvNum) maxInvNum = n;
+      }
+    });
+    const invoiceId = "RRS-" + (maxInvNum + 1);
     const id = (payload.source === "Master Order" ? "MO" : "PR") + Date.now().toString().slice(-8);
 
     const orderObj = {
