@@ -16,6 +16,8 @@
     --warn-bg: #fff7ed;
     --warn-border: #fdba74;
     --warn-text: #9a3412;
+    --wa: #16a34a;
+    --wa-hover: #15803d;
   }
   * { box-sizing: border-box; }
   body {
@@ -27,7 +29,7 @@
     font-size: 14px;
   }
   .shell {
-    max-width: 1220px;
+    max-width: 1240px;
     margin: 0 auto;
     background: var(--card);
     border: 1px solid var(--border);
@@ -62,14 +64,14 @@
   }
   .tab-list {
     display: flex;
-    gap: 4px;
+    gap: 2px;
     align-items: center;
     overflow-x: auto;
   }
   .side-btn {
-    padding: 14px 16px;
+    padding: 14px 14px;
     font-weight: 700;
-    font-size: 13.5px;
+    font-size: 13px;
     color: #475569;
     border: 0;
     border-bottom: 3px solid transparent;
@@ -79,13 +81,10 @@
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
   }
   .side-btn:hover { color: var(--primary); }
-  .side-btn.active {
-    color: var(--primary);
-    border-bottom-color: var(--primary);
-  }
+  .side-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
   .count {
     background: var(--primary);
     color: #fff;
@@ -95,8 +94,20 @@
     font-weight: 700;
   }
   .count.warn { background: #d97706; }
+  .count.wa { background: var(--wa); }
+  .tab-right { display: flex; align-items: center; gap: 10px; }
+  .sync-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #f1f5f9;
+  }
+  .sync-pill.ok { background: #e9f7ee; color: #166534; }
+  .sync-pill.err { background: #fef2f2; color: #b91c1c; }
   .tab-link {
-    padding: 10px 14px;
+    padding: 8px 10px;
     font-size: 13px;
     font-weight: 700;
     color: var(--primary);
@@ -116,18 +127,9 @@
     gap: 12px;
     flex-wrap: wrap;
   }
-  .page-title h1 {
-    font-size: 22px;
-    margin: 4px 0 0;
-    color: var(--primary);
-  }
+  .page-title h1 { font-size: 22px; margin: 4px 0 0; color: var(--primary); }
   .page-title p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-  .eyebrow {
-    font-size: 10px;
-    letter-spacing: 1.6px;
-    font-weight: 800;
-    color: #64748b;
-  }
+  .eyebrow { font-size: 10px; letter-spacing: 1.6px; font-weight: 800; color: #64748b; }
   .date-pill {
     background: #eef4ff;
     border: 1px solid #bfd4fa;
@@ -137,7 +139,6 @@
     font-weight: 700;
     font-size: 12px;
   }
-
   .alert-banner {
     display: flex;
     align-items: center;
@@ -152,13 +153,7 @@
     font-size: 13px;
     margin-bottom: 18px;
   }
-
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    margin-bottom: 18px;
-  }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
   .stats.cols-2 { grid-template-columns: repeat(2, 1fr); }
   .stats.cols-4 { grid-template-columns: repeat(4, 1fr); }
   .stat {
@@ -167,17 +162,9 @@
     border-radius: 10px;
     padding: 16px 18px;
   }
-  .stat.highlight {
-    background: #eef4ff;
-    border-color: #bfd4fa;
-  }
+  .stat.highlight { background: #eef4ff; border-color: #bfd4fa; }
   .stat span, .stat small { display: block; color: var(--muted); }
-  .stat b {
-    display: block;
-    font-size: 24px;
-    margin: 7px 0 4px;
-    color: var(--primary);
-  }
+  .stat b { display: block; font-size: 24px; margin: 7px 0 4px; color: var(--primary); }
   .stat small { font-size: 11px; }
 
   .panel {
@@ -200,13 +187,7 @@
 
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-  label.lbl {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    color: #334155;
-    margin-bottom: 6px;
-  }
+  label.lbl { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
   input, select, textarea {
     width: 100%;
     padding: 10px 12px;
@@ -222,6 +203,7 @@
     box-shadow: 0 0 0 3px rgba(3, 64, 171, 0.12);
   }
   .toolbar input, .toolbar select { width: auto; flex: 1; min-width: 180px; max-width: 320px; }
+  .inline-input { width: 88px; padding: 6px 8px; font-size: 12.5px; text-align: right; }
 
   .primary-btn {
     border: 0;
@@ -236,6 +218,23 @@
     white-space: nowrap;
   }
   .primary-btn:hover { background: var(--primary-hover); }
+  .wa-btn {
+    border: 0;
+    background: var(--wa);
+    color: #fff;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .wa-btn:hover { background: var(--wa-hover); }
   .outline-btn {
     border: 1px solid #cbd5e1;
     background: #fff;
@@ -298,9 +297,9 @@
     padding: 3px 6px;
     font-family: inherit;
     font-size: 12px;
+    text-decoration: none;
   }
   .action-link.danger { color: #dc2626; }
-  .action-link:disabled { color: #94a3b8; cursor: not-allowed; }
   .muted { color: var(--muted); font-size: 12px; }
   .hidden { display: none !important; }
   .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -319,12 +318,7 @@
   }
   .detail-actions button.secondary { background: #eef4ff; color: var(--primary); }
 
-  footer {
-    text-align: center;
-    padding: 18px 16px 0;
-    color: #94a3b8;
-    font-size: 12px;
-  }
+  footer { text-align: center; padding: 18px 16px 0; color: #94a3b8; font-size: 12px; }
   @media (max-width: 900px) {
     .grid-5 { grid-template-columns: repeat(2, 1fr); }
     .stats, .stats.cols-4 { grid-template-columns: 1fr 1fr; }
@@ -344,38 +338,35 @@
     <img src="Flexora HUB Banner.png" alt="RRS FlexoraHub Banner" class="banner-img">
   </div>
 
-  <!-- EXACT SEQUENCE: Dashboard -> Job Works -> Master Orders -> Customers -> Accounting -->
   <div class="tabs">
     <div class="tab-list">
       <button type="button" class="side-btn active" data-tab="dashboard">Dashboard</button>
+      <button type="button" class="side-btn" data-tab="orders">Orders <span id="todayOrderCount" class="count warn">0</span></button>
+      <button type="button" class="side-btn" data-tab="sendPayment">Send Payment Details <span id="sendPayCount" class="count wa">0</span></button>
       <button type="button" class="side-btn" data-tab="jobs">Job Works <span id="jobCount" class="count">0</span></button>
       <button type="button" class="side-btn" data-tab="master">Master Orders <span id="masterCount" class="count">0</span></button>
       <button type="button" class="side-btn" data-tab="customers">Customers <span id="custCount" class="count">0</span></button>
       <button type="button" class="side-btn" data-tab="accounts">Accounting <span id="pendingAlertBadge" class="count warn hidden">0</span></button>
     </div>
-    <a class="tab-link" href="customer.html">Customer Portal ↗</a>
+    <div class="tab-right">
+      <span id="syncStatus" class="sync-pill">Syncing...</span>
+      <button type="button" class="outline-btn" id="refreshBtn" style="padding:5px 10px;font-size:12px;">↻ Refresh</button>
+      <a class="tab-link" href="customer.html">Customer Portal ↗</a>
+    </div>
   </div>
 
   <main class="admin-main">
-    <!-- 1. DASHBOARD -->
+    <!-- 1. DASHBOARD + SET PRICES -->
     <section id="dashboard" class="tab-view">
       <div class="page-title">
-        <div>
-          <span class="eyebrow">OVERVIEW</span>
-          <h1>Dashboard</h1>
-          <p>Today's print desk summary and real-time order counts.</p>
-        </div>
+        <div><span class="eyebrow">OVERVIEW</span><h1>Dashboard</h1><p>Live data synced from Google Sheets &amp; Google Drive.</p></div>
         <span class="date-pill" id="today"></span>
       </div>
-
-      <!-- Row 1: Overall Order Counts -->
       <div class="stats">
         <article class="stat"><span>Total Jobs</span><b id="statTotalJobs">0</b><small>All received orders</small></article>
         <article class="stat"><span>Completed Orders</span><b id="statDone">0</b><small>Marked as printed / completed</small></article>
         <article class="stat"><span>Pending Jobs</span><b id="statPending">0</b><small>Awaiting print / completion</small></article>
       </div>
-
-      <!-- Row 2: Today's Orders & Amount Cards (as requested) -->
       <div class="stats cols-2">
         <article class="stat highlight">
           <span>Today's Orders — Total Jobs &amp; Total Amount</span>
@@ -389,6 +380,22 @@
         </article>
       </div>
 
+      <!-- SET PRICES SECTION (A4 Default Rates) ON DASHBOARD -->
+      <div class="panel">
+        <div class="panel-title">
+          <div><h2>Set Prices (A4 Default Print Rates)</h2><p>Set default ₹ per page/sheet for A4 printing &amp; spiral binding. Syncs with Google Sheets &amp; Customer Portal.</p></div>
+          <button type="button" id="dashSavePricesBtn" class="primary-btn">Save Prices</button>
+        </div>
+        <div class="grid-5">
+          <div><label class="lbl">A4 B&amp;W Single (₹)</label><input id="dashBwSingle" type="number" step="0.5" min="0"></div>
+          <div><label class="lbl">A4 B&amp;W Front&amp;Back (₹)</label><input id="dashBwDouble" type="number" step="0.5" min="0"></div>
+          <div><label class="lbl">A4 Color Single (₹)</label><input id="dashColSingle" type="number" step="0.5" min="0"></div>
+          <div><label class="lbl">A4 Color Front&amp;Back (₹)</label><input id="dashColDouble" type="number" step="0.5" min="0"></div>
+          <div><label class="lbl">Spiral Binding (₹)</label><input id="dashSpiral" type="number" step="1" min="0"></div>
+        </div>
+        <div id="dashRateMsg" class="muted" style="margin-top:8px;color:#166534;font-weight:600;"></div>
+      </div>
+
       <div class="panel">
         <div class="panel-title">
           <div><h2>Recent Print Jobs</h2><p>Latest submissions from Customer Portal &amp; Master Orders</p></div>
@@ -398,14 +405,46 @@
       </div>
     </section>
 
-    <!-- 2. JOB WORKS -->
-    <section id="jobs" class="tab-view hidden">
+    <!-- 2. ORDERS (TODAY'S RECEIVED ORDERS — MANUAL PAGE RATE & SPIRAL RATE ENTRY) -->
+    <section id="orders" class="tab-view hidden">
       <div class="page-title">
         <div>
-          <span class="eyebrow">ORDER MANAGEMENT</span>
-          <h1>Job Works</h1>
-          <p>RRS FlexoraHub sequential invoice IDs (RRS-INV-001). View, print, and update status.</p>
+          <span class="eyebrow">RECEIVED ORDERS</span>
+          <h1>Today's Received Orders</h1>
+          <p>Enter Page Rate (₹) and Spiral Amount (₹) manually for today's uploaded orders, then click OK to save to Google Sheets.</p>
         </div>
+        <span class="date-pill" id="ordersTodayPill"></span>
+      </div>
+      <div class="panel">
+        <div id="todayOrdersTable"></div>
+      </div>
+    </section>
+
+    <!-- 3. SEND PAYMENT DETAILS (WHATSAPP PROMPT) -->
+    <section id="sendPayment" class="tab-view hidden">
+      <div class="page-title">
+        <div>
+          <span class="eyebrow">WHATSAPP BILLING</span>
+          <h1>Send Payment Details</h1>
+          <p>Send customer bill total directly via WhatsApp with your UPI ID (<b>9342451882@nyes</b>).</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <input id="paySearch" placeholder="Search customer name / mobile / order ID">
+          <select id="payFilter">
+            <option value="Pending">Pending Payments Only</option>
+            <option value="All">All Orders</option>
+          </select>
+        </div>
+        <div id="sendPaymentTable"></div>
+      </div>
+    </section>
+
+    <!-- 4. JOB WORKS -->
+    <section id="jobs" class="tab-view hidden">
+      <div class="page-title">
+        <div><span class="eyebrow">ORDER MANAGEMENT</span><h1>Job Works</h1><p>Open uploaded files directly from Google Drive (auto-deleted after 7 days).</p></div>
       </div>
       <div class="panel">
         <div class="toolbar">
@@ -422,36 +461,14 @@
       <div id="jobDetail" class="panel hidden"></div>
     </section>
 
-    <!-- 3. MASTER ORDERS & PRICING CONFIG -->
+    <!-- 5. MASTER ORDERS & STOCK/PRICING REFERENCE -->
     <section id="master" class="tab-view hidden">
       <div class="page-title">
-        <div>
-          <span class="eyebrow">ADMIN CONFIGURATION</span>
-          <h1>Master Orders &amp; Print Rates</h1>
-          <p>Set global print rates and manage Master Job templates synced to Customer Portal.</p>
-        </div>
+        <div><span class="eyebrow">ADMIN CONFIGURATION</span><h1>Master Orders</h1><p>Manage Master Job templates synced to Customer Portal.</p></div>
       </div>
-
-      <!-- Global Pricing synced with customer.html -->
       <div class="panel">
         <div class="panel-title">
-          <div><h2>Print Rate Settings (₹)</h2><p>Updating rates here updates Customer Portal calculations automatically.</p></div>
-          <button type="button" id="savePricesBtn" class="primary-btn">Save Rates</button>
-        </div>
-        <div class="grid-5">
-          <div><label class="lbl">B&amp;W Single (₹)</label><input id="rateBwSingle" type="number" step="0.5" min="0"></div>
-          <div><label class="lbl">B&amp;W Front&amp;Back (₹)</label><input id="rateBwDouble" type="number" step="0.5" min="0"></div>
-          <div><label class="lbl">Color Single (₹)</label><input id="rateColSingle" type="number" step="0.5" min="0"></div>
-          <div><label class="lbl">Color Front&amp;Back (₹)</label><input id="rateColDouble" type="number" step="0.5" min="0"></div>
-          <div><label class="lbl">Spiral / Customer (₹)</label><input id="rateSpiral" type="number" step="1" min="0"></div>
-        </div>
-        <div id="rateMsg" class="muted" style="margin-top:8px;color:#166534;"></div>
-      </div>
-
-      <!-- Add Master Job Template -->
-      <div class="panel">
-        <div class="panel-title">
-          <div><h2>Add Master Job Work</h2><p>Example: "Project 1" with 50 pages — customers pick options &amp; pay automatically.</p></div>
+          <div><h2>Add Master Job Work</h2><p>Example: "Project 1" with 50 pages.</p></div>
         </div>
         <form id="addMasterJobForm" class="toolbar">
           <input id="masterJobTitle" required placeholder="Job Name (e.g. Project 1)">
@@ -462,72 +479,50 @@
       </div>
     </section>
 
-    <!-- 4. CUSTOMERS (001 Sequential IDs + Bulk Entry + Auto-Added + View/Edit/Delete + Stats) -->
+    <!-- 6. CUSTOMERS -->
     <section id="customers" class="tab-view hidden">
       <div class="page-title">
-        <div>
-          <span class="eyebrow">CUSTOMER DIRECTORY</span>
-          <h1>Customers</h1>
-          <p>Sequential Customer IDs (001, 002...). Bulk-paste 1 name per line or add individually.</p>
-        </div>
+        <div><span class="eyebrow">CUSTOMER DIRECTORY</span><h1>Customers</h1><p>Sequential Customer IDs (001, 002...) stored in Google Sheets.</p></div>
       </div>
-
       <div class="grid-2">
-        <!-- Single Customer Entry -->
         <div class="panel" style="margin-bottom:0;">
-          <div class="panel-title">
-            <div><h2>Add Single Customer</h2><p>New portal orders also appear here automatically.</p></div>
-          </div>
+          <div class="panel-title"><div><h2>Add Single Customer</h2><p>New portal orders also appear here automatically.</p></div></div>
           <form id="addCustomerForm" style="display:grid;gap:10px;">
             <input id="newCustName" required placeholder="Customer Name">
             <input id="newCustMobile" inputmode="tel" placeholder="10-digit Mobile Number (optional)">
             <button class="primary-btn" type="submit">+ Add Customer</button>
           </form>
         </div>
-
-        <!-- Bulk Entry (1 line = 1 customer, matching Bus Boarding Point style) -->
         <div class="panel" style="margin-bottom:0;">
-          <div class="panel-title">
-            <div><h2>Bulk Add Customers</h2><p>Paste 1 customer name per line (optional: Name, Mobile).</p></div>
-          </div>
+          <div class="panel-title"><div><h2>Bulk Add Customers</h2><p>Paste 1 customer name per line (optional: Name, Mobile).</p></div></div>
           <textarea id="bulkCustomers" rows="4" placeholder="Kumar&#10;Ajay, 9876543210&#10;Praveen&#10;Karthik"></textarea>
           <div style="margin-top:10px;display:flex;justify-content:flex-end;">
             <button type="button" id="bulkAddBtn" class="primary-btn">Add Customers</button>
           </div>
         </div>
       </div>
-
       <div class="panel" style="margin-top:18px;">
-        <div class="toolbar">
-          <input id="custSearch" placeholder="Search ID (001) / Customer Name / Mobile">
-        </div>
+        <div class="toolbar"><input id="custSearch" placeholder="Search ID (001) / Customer Name / Mobile"></div>
         <div id="customersTable"></div>
       </div>
       <div id="customerDetail" class="panel hidden"></div>
     </section>
 
-    <!-- 5. ACCOUNTING (Today Orders + Overall Accounting + Pending Job Alert + Lock on Received) -->
+    <!-- 7. ACCOUNTING -->
     <section id="accounts" class="tab-view hidden">
       <div class="page-title">
-        <div>
-          <span class="eyebrow">PAYMENT TRACKING</span>
-          <h1>Accounting</h1>
-          <p>Verify received payments for Today Orders or review Overall Accounting history.</p>
-        </div>
+        <div><span class="eyebrow">PAYMENT TRACKING</span><h1>Accounting</h1><p>Verify received payments for Today Orders or review Overall Accounting history.</p></div>
       </div>
-
       <div id="pendingPrintAlert" class="alert-banner hidden">
         <span id="pendingPrintAlertText"></span>
         <button type="button" class="outline-btn" data-goto="jobs">Open Job Works →</button>
       </div>
-
       <div class="stats cols-4">
         <article class="stat"><span>Cash Received</span><b id="cashTotal">₹0.00</b></article>
         <article class="stat"><span>GPay Received</span><b id="gpayTotal">₹0.00</b></article>
         <article class="stat"><span>Total Received</span><b id="allTotal">₹0.00</b></article>
         <article class="stat"><span>Pending Amount</span><b id="pendingTotal">₹0.00</b></article>
       </div>
-
       <div class="panel">
         <div class="sub-tabs">
           <button type="button" class="sub-tab active" data-acc-view="today">Today Orders</button>
@@ -542,96 +537,17 @@
 <footer>RRS FlexoraHub · Admin Workspace</footer>
 
 <script>
-const STORE_KEY = "rrs_printdesk_orders_v1";
-const CUST_KEY = "rrs_printdesk_customers_v1";
-const PRICES_KEY = "rrs_printdesk_prices_v1";
-const MASTER_KEY = "rrs_printdesk_master_orders_v1";
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzTEEHe0_YpBrIz7_0_X8wYt8dGHqLi8NuC6jKd5e0jeKH9yIjv1oB8j15sVte4r1IP2A/exec";
+const UPI_ID = "9342451882@nyes";
 
-const DEFAULT_PRICES = {
-  bw: { single: 2, double: 3 },
-  color: { single: 10, double: 18 },
-  spiral: 40
+let state = {
+  orders: [],
+  customers: [],
+  masterJobs: [],
+  prices: { bw: { single: 2, double: 3 }, color: { single: 10, double: 18 }, spiral: 40 }
 };
-
-function getOrders() {
-  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); }
-  catch (e) { return []; }
-}
-function saveOrders(list) { localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
-
-function getCustomers() {
-  try { return JSON.parse(localStorage.getItem(CUST_KEY) || "[]"); }
-  catch (e) { return []; }
-}
-function saveCustomers(list) { localStorage.setItem(CUST_KEY, JSON.stringify(list)); }
-
-function getPrices() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(PRICES_KEY) || "null");
-    if (saved && saved.bw && saved.color) return saved;
-  } catch (e) {}
-  return { bw: { ...DEFAULT_PRICES.bw }, color: { ...DEFAULT_PRICES.color }, spiral: DEFAULT_PRICES.spiral };
-}
-function savePrices(p) { localStorage.setItem(PRICES_KEY, JSON.stringify(p)); }
-
-function getMasterJobs() {
-  try { return JSON.parse(localStorage.getItem(MASTER_KEY) || "[]"); }
-  catch (e) { return []; }
-}
-function saveMasterJobs(list) { localStorage.setItem(MASTER_KEY, JSON.stringify(list)); }
-
-// Sequential Customer ID generator: 001, 002, 003...
-function nextCustomerId(list) {
-  let maxNum = 0;
-  list.forEach(c => {
-    const m = String(c.id || "").match(/(\d+)$/);
-    if (m) {
-      const n = parseInt(m[1], 10);
-      if (n < 100000 && n > maxNum) maxNum = n;
-    }
-  });
-  return String(maxNum + 1).padStart(3, "0");
-}
-
-function upsertCustomer(name, mobile) {
-  const cleanName = String(name || "").trim();
-  const cleanMobile = String(mobile || "").trim();
-  if (!cleanName) return false;
-  const list = getCustomers();
-  const idx = list.findIndex(
-    c => c.name.toLowerCase() === cleanName.toLowerCase() || (cleanMobile && c.mobile && c.mobile === cleanMobile)
-  );
-  if (idx >= 0) {
-    list[idx].name = cleanName;
-    if (cleanMobile) list[idx].mobile = cleanMobile;
-    saveCustomers(list);
-    return false;
-  }
-  list.push({
-    id: nextCustomerId(list),
-    name: cleanName,
-    mobile: cleanMobile,
-    createdAt: new Date().toISOString()
-  });
-  saveCustomers(list);
-  return true;
-}
-
-// Sequential RRS Invoice Order ID formatting (RRS-INV-001, RRS-INV-002...)
-function ensureInvoiceIds(orders) {
-  let changed = false;
-  const sortedOldest = [...orders].reverse();
-  let seq = 1;
-  sortedOldest.forEach(o => {
-    if (!o.invoiceId) {
-      o.invoiceId = "RRS-INV-" + String(seq).padStart(3, "0");
-      changed = true;
-    }
-    seq++;
-  });
-  if (changed) saveOrders(orders);
-  return orders;
-}
+let accView = "today";
+const $ = id => document.getElementById(id);
 
 function money(n) { return "₹" + Number(n || 0).toFixed(2); }
 function escapeHtml(s) {
@@ -639,9 +555,53 @@ function escapeHtml(s) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
 }
+function isYes(v) {
+  return v === true || String(v).toLowerCase() === "yes" || String(v).toLowerCase() === "true";
+}
 
-const $ = id => document.getElementById(id);
-let accView = "today";
+function calcSheets(o) {
+  const pages = Math.max(1, Number(o.pages) || 1);
+  const copies = Math.max(1, Number(o.copies) || 1);
+  const perCopy = o.sides === "double" ? Math.ceil(pages / 2) : pages;
+  return perCopy * copies;
+}
+
+function defaultRateForOrder(o) {
+  const p = state.prices;
+  if (o.printType === "color") return o.sides === "double" ? Number(p.color.double) : Number(p.color.single);
+  return o.sides === "double" ? Number(p.bw.double) : Number(p.bw.single);
+}
+
+async function loadFromBackend() {
+  try {
+    $("syncStatus").textContent = "Syncing...";
+    $("syncStatus").className = "sync-pill";
+    const res = await fetch(`${WEBAPP_URL}?action=getAll&_=${Date.now()}`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Load failed");
+    state.orders = data.orders || [];
+    state.customers = data.customers || [];
+    state.masterJobs = data.masterJobs || [];
+    if (data.prices) state.prices = data.prices;
+    loadPriceInputs();
+    render();
+    $("syncStatus").textContent = "Live ✓";
+    $("syncStatus").className = "sync-pill ok";
+  } catch (err) {
+    $("syncStatus").textContent = "Error";
+    $("syncStatus").className = "sync-pill err";
+    console.error(err);
+  }
+}
+
+async function postToBackend(payload) {
+  const res = await fetch(WEBAPP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  return await res.json();
+}
 
 function go(tab) {
   document.querySelectorAll(".tab-view").forEach(x => x.classList.toggle("hidden", x.id !== tab));
@@ -657,7 +617,10 @@ document.querySelectorAll(".sub-tab").forEach(b => {
     render();
   };
 });
-$("today").textContent = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+$("refreshBtn").addEventListener("click", loadFromBackend);
+const todayText = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+$("today").textContent = todayText;
+$("ordersTodayPill").textContent = todayText;
 
 function statusPill(s) {
   return `<span class="pill ${s === "Completed" ? "done" : s === "New" ? "new" : ""}">${escapeHtml(s)}</span>`;
@@ -666,14 +629,27 @@ function payPill(s) {
   const isDone = s === "Received";
   return `<span class="pill ${isDone ? "done" : "new"}">${isDone ? "Received" : "Pending"}</span>`;
 }
+function renderFileLinks(fileUrlsStr) {
+  const urls = String(fileUrlsStr || "").split(",").map(s => s.trim()).filter(u => u.startsWith("http"));
+  if (!urls.length) return `<span class="muted">No Drive file</span>`;
+  return urls.map((u, i) => `<a class="action-link" href="${escapeHtml(u)}" target="_blank" rel="noopener">Open File ${urls.length > 1 ? i + 1 : ""} ↗</a>`).join(" ");
+}
+
+function buildWhatsAppUrl(o) {
+  let phone = String(o.mobile || "").replace(/\D/g, "");
+  if (phone.length === 10) phone = "91" + phone;
+  const specs = `${o.printType === "bw" ? "B&W" : "Color"}, ${o.sides === "single" ? "Single Side" : "Front & Back"}, ${o.pages} page(s) x ${o.copies} cop(ies)${isYes(o.spiral) ? ", With Spiral" : ""}`;
+  const msg = `Hello ${o.name},%0A%0AYour print order at *RRS FlexoraHub* is ready!%0A*Order ID:* ${o.invoiceId || o.id}%0A*File:* ${o.fileName}%0A*Details:* ${specs}%0A*Total Amount:* ₹${Number(o.amount || 0).toFixed(2)}%0A%0APay via GPay / UPI ID: *${UPI_ID}* (ROHITH RAGAV)%0AThank you!`;
+  return `https://wa.me/${phone}?text=${msg}`;
+}
 
 function jobTableRows(list) {
-  if (!list.length) return `<p class="muted">No orders yet. Customer orders submitted in this browser will appear here.</p>`;
+  if (!list.length) return `<p class="muted">No orders yet.</p>`;
   return `<div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>File / Job</th><th>Print Specs</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${list.map(o => `<tr>
     <td><b>${escapeHtml(o.invoiceId || o.id)}</b><br><small class="muted">${escapeHtml(o.source || "Portal")}</small></td>
     <td>${escapeHtml(o.name)}<br><small class="muted">${escapeHtml(o.mobile)}</small></td>
-    <td>${escapeHtml(o.fileName)}</td>
-    <td>${o.printType === "bw" ? "B&W" : "Color"} · ${o.sides === "single" ? "Single" : "Front&Back"} · ${o.pages}p × ${o.copies}${o.spiral ? " · Spiral" : ""}</td>
+    <td>${escapeHtml(o.fileName)}<br>${renderFileLinks(o.fileUrls)}</td>
+    <td>${o.printType === "bw" ? "B&W" : "Color"} · ${o.sides === "single" ? "Single" : "Front&Back"} · ${o.pages}p × ${o.copies}${isYes(o.spiral) ? " · Spiral" : ""}</td>
     <td><b>${money(o.amount)}</b></td>
     <td>${statusPill(o.status)}</td>
     <td><button class="action-link" onclick="showDetail('${o.id}')">View</button></td>
@@ -681,36 +657,38 @@ function jobTableRows(list) {
 }
 
 function loadPriceInputs() {
-  const p = getPrices();
-  $("rateBwSingle").value = p.bw.single;
-  $("rateBwDouble").value = p.bw.double;
-  $("rateColSingle").value = p.color.single;
-  $("rateColDouble").value = p.color.double;
-  $("rateSpiral").value = p.spiral;
+  const p = state.prices;
+  $("dashBwSingle").value = p.bw.single;
+  $("dashBwDouble").value = p.bw.double;
+  $("dashColSingle").value = p.color.single;
+  $("dashColDouble").value = p.color.double;
+  $("dashSpiral").value = p.spiral;
 }
 
 function render() {
-  const orders = ensureInvoiceIds(getOrders());
-  const customers = getCustomers();
-  const masterJobs = getMasterJobs();
-
-  $("jobCount").textContent = orders.length;
-  $("custCount").textContent = customers.length;
-  $("masterCount").textContent = masterJobs.length;
+  const orders = state.orders;
+  const customers = state.customers;
+  const masterJobs = state.masterJobs;
 
   const todayStr = new Date().toDateString();
   const todayOrders = orders.filter(o => new Date(o.createdAt).toDateString() === todayStr);
   const todayAmount = todayOrders.reduce((s, o) => s + (+o.amount || 0), 0);
-
   const done = orders.filter(o => o.status === "Completed");
   const pending = orders.filter(o => o.status !== "Completed");
+  const pendingPayOrders = orders.filter(o => o.paymentStatus !== "Received");
+
+  $("jobCount").textContent = orders.length;
+  $("todayOrderCount").textContent = todayOrders.length;
+  $("sendPayCount").textContent = pendingPayOrders.length;
+  $("custCount").textContent = customers.length;
+  $("masterCount").textContent = masterJobs.length;
 
   const cashReceived = orders.filter(o => o.paymentStatus === "Received" && o.payment === "Cash").reduce((s, o) => s + (+o.receivedAmount || +o.amount || 0), 0);
   const gpayReceived = orders.filter(o => o.paymentStatus === "Received" && o.payment === "GPay").reduce((s, o) => s + (+o.receivedAmount || +o.amount || 0), 0);
   const totalReceived = cashReceived + gpayReceived;
-  const totalPendingAmt = orders.filter(o => o.paymentStatus !== "Received").reduce((s, o) => s + (+o.amount || 0), 0);
+  const totalPendingAmt = pendingPayOrders.reduce((s, o) => s + (+o.amount || 0), 0);
 
-  // Dashboard stats
+  // Dashboard
   $("statTotalJobs").textContent = orders.length;
   $("statDone").textContent = done.length;
   $("statPending").textContent = pending.length;
@@ -719,7 +697,7 @@ function render() {
   $("statReceivedBreak").textContent = `Cash: ${money(cashReceived)} · GPay: ${money(gpayReceived)}`;
   $("recentJobs").innerHTML = jobTableRows(orders.slice(0, 5));
 
-  // Pending Print Alert in Accounting tab badge + banner
+  // Pending Alert
   const pendingBadge = $("pendingAlertBadge");
   if (pending.length > 0) {
     pendingBadge.textContent = pending.length;
@@ -731,7 +709,48 @@ function render() {
     $("pendingPrintAlert").classList.add("hidden");
   }
 
-  // Job Works table
+  // 2. ORDERS (Today's received orders with manual page rate & spiral rate input)
+  $("todayOrdersTable").innerHTML = todayOrders.length
+    ? `<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Pages / Specs</th><th>Spiral</th><th>Page Rate (₹)</th><th>Spiral Amt (₹)</th><th>Total</th><th>Action</th></tr></thead><tbody>${todayOrders.map(o => {
+        const sheets = calcSheets(o);
+        const defRate = defaultRateForOrder(o);
+        const hasSpiral = isYes(o.spiral);
+        const defSpiral = hasSpiral ? Number(state.prices.spiral || 0) : 0;
+        const estTotal = (sheets * defRate) + defSpiral;
+        const isLocked = o.paymentStatus === "Received";
+        return `<tr>
+          <td><b>${escapeHtml(o.name)}</b><br><small class="muted">${escapeHtml(o.mobile)} · ${escapeHtml(o.invoiceId || o.id)}</small><br>${renderFileLinks(o.fileUrls)}</td>
+          <td><b>${o.pages} pg × ${o.copies}</b> (${sheets} sheets)<br><small class="muted">${o.printType === "bw" ? "B&W" : "Color"} · ${o.sides === "single" ? "Single Side" : "Front & Back"}</small></td>
+          <td>${hasSpiral ? `<span class="pill done">With Spiral</span>` : `<span class="pill locked">Without Spiral</span>`}</td>
+          <td><input class="inline-input" type="number" step="0.5" min="0" id="pr_${o.id}" value="${defRate}" ${isLocked ? "disabled" : ""} oninput="recalcOrderRow('${o.id}', ${sheets})"></td>
+          <td><input class="inline-input" type="number" step="1" min="0" id="sp_${o.id}" value="${defSpiral}" ${isLocked || !hasSpiral ? "disabled" : ""} oninput="recalcOrderRow('${o.id}', ${sheets})"></td>
+          <td><b id="tot_${o.id}" style="color:var(--primary);">${money(o.amount || estTotal)}</b></td>
+          <td>${isLocked
+            ? `<span class="pill locked">Locked ✓</span>`
+            : `<button class="primary-btn" style="padding:7px 14px;font-size:12px;" onclick="saveOrderAmount('${o.id}', ${sheets})">OK &amp; Save</button>`}</td>
+        </tr>`;
+      }).join("")}</tbody></table></div>`
+    : `<p class="muted">No orders received today yet.</p>`;
+
+  // 3. SEND PAYMENT DETAILS (WhatsApp Prompt)
+  const pq = ($("paySearch")?.value || "").toLowerCase();
+  const pf = $("payFilter")?.value || "Pending";
+  const payList = orders.filter(o =>
+    (pf === "All" || o.paymentStatus !== "Received") &&
+    [o.invoiceId, o.id, o.name, o.mobile, o.fileName].some(v => String(v || "").toLowerCase().includes(pq))
+  );
+  $("sendPaymentTable").innerHTML = payList.length
+    ? `<div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Job Details</th><th>Total Amount</th><th>Payment</th><th>WhatsApp</th></tr></thead><tbody>${payList.map(o => `<tr>
+        <td><b>${escapeHtml(o.invoiceId || o.id)}</b></td>
+        <td><b>${escapeHtml(o.name)}</b><br><small class="muted">${escapeHtml(o.mobile || "No mobile")}</small></td>
+        <td>${escapeHtml(o.fileName)}<br><small class="muted">${o.printType === "bw" ? "B&W" : "Color"} · ${o.sides === "single" ? "Single" : "Front&Back"} · ${o.pages}p × ${o.copies}</small></td>
+        <td><b style="font-size:14px;color:var(--primary);">${money(o.amount)}</b></td>
+        <td>${payPill(o.paymentStatus)}</td>
+        <td><a class="wa-btn" href="${buildWhatsAppUrl(o)}" target="_blank" rel="noopener">Send Payment Details ↗</a></td>
+      </tr>`).join("")}</tbody></table></div>`
+    : `<p class="muted">No matching payment entries.</p>`;
+
+  // 4. Job Works
   const q = ($("search")?.value || "").toLowerCase();
   const f = $("statusFilter")?.value || "All";
   const filteredJobs = orders.filter(o =>
@@ -740,7 +759,7 @@ function render() {
   );
   $("jobsTable").innerHTML = jobTableRows(filteredJobs);
 
-  // Master Jobs table
+  // 5. Master Jobs
   $("masterJobsTable").innerHTML = masterJobs.length
     ? `<div class="table-wrap"><table><thead><tr><th>#</th><th>Job Name</th><th>Pages</th><th>Action</th></tr></thead><tbody>${masterJobs.map((j, idx) => `<tr>
         <td><b>${idx + 1}</b></td>
@@ -748,14 +767,14 @@ function render() {
         <td><span class="pill">${escapeHtml(j.pages)} pages</span></td>
         <td><button class="action-link danger" onclick="deleteMasterJob('${j.id}')">Delete</button></td>
       </tr>`).join("")}</tbody></table></div>`
-    : `<p class="muted">No master jobs added yet. Add one above so customers can select it.</p>`;
+    : `<p class="muted">No master jobs added yet.</p>`;
 
-  // Customers table with Order Count, Total Amount, Received Amount, View / Edit / Delete
+  // 6. Customers
   const cq = ($("custSearch")?.value || "").toLowerCase();
   const filteredCust = customers.filter(c => [c.id, c.name, c.mobile].some(v => String(v || "").toLowerCase().includes(cq)));
   $("customersTable").innerHTML = filteredCust.length
     ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Customer Name</th><th>Mobile</th><th>Orders</th><th>Total Amt</th><th>Received</th><th>Actions</th></tr></thead><tbody>${filteredCust.map(c => {
-        const custOrders = orders.filter(o => (c.mobile && o.mobile === c.mobile) || o.name.toLowerCase() === c.name.toLowerCase());
+        const custOrders = orders.filter(o => (c.mobile && String(o.mobile) === String(c.mobile)) || String(o.name).toLowerCase() === String(c.name).toLowerCase());
         const cTotal = custOrders.reduce((s, o) => s + (+o.amount || 0), 0);
         const cRec = custOrders.filter(o => o.paymentStatus === "Received").reduce((s, o) => s + (+o.receivedAmount || +o.amount || 0), 0);
         return `<tr>
@@ -772,9 +791,9 @@ function render() {
           </td>
         </tr>`;
       }).join("")}</tbody></table></div>`
-    : `<p class="muted">No customers yet. Add single/bulk customers above.</p>`;
+    : `<p class="muted">No customers yet.</p>`;
 
-  // Accounting tab
+  // 7. Accounting
   $("cashTotal").textContent = money(cashReceived);
   $("gpayTotal").textContent = money(gpayReceived);
   $("allTotal").textContent = money(totalReceived);
@@ -804,9 +823,25 @@ function render() {
     : `<p class="muted">No ${accView === "today" ? "today" : "accounting"} entries yet.</p>`;
 }
 
-// --- JOB WORKS DETAIL & ACTIONS ---
+function recalcOrderRow(id, sheets) {
+  const pr = Math.max(0, Number($("pr_" + id)?.value || 0));
+  const sp = Math.max(0, Number($("sp_" + id)?.value || 0));
+  const total = (sheets * pr) + sp;
+  const el = $("tot_" + id);
+  if (el) el.textContent = money(total);
+}
+
+async function saveOrderAmount(id, sheets) {
+  const pr = Math.max(0, Number($("pr_" + id)?.value || 0));
+  const sp = Math.max(0, Number($("sp_" + id)?.value || 0));
+  const total = (sheets * pr) + sp;
+  await postToBackend({ action: "updateOrder", id, updates: { amount: total } });
+  await loadFromBackend();
+  alert(`Amount ₹${total.toFixed(2)} saved! You can now send it from the "Send Payment Details" tab.`);
+}
+
 function showDetail(id) {
-  const o = getOrders().find(x => x.id === id);
+  const o = state.orders.find(x => String(x.id) === String(id));
   if (!o) return;
   const d = $("jobDetail");
   d.classList.remove("hidden");
@@ -815,132 +850,130 @@ function showDetail(id) {
     "Customer": o.name, "Mobile": o.mobile, "Source": o.source || "Portal",
     "File / Job": o.fileName, "Print Type": o.printType === "bw" ? "Black & White" : "Color",
     "Sides": o.sides === "single" ? "Single Side" : "Front & Back",
-    "Pages": o.pages, "Copies": o.copies, "Spiral Binding": o.spiral ? "Yes (1)" : "No",
+    "Pages": o.pages, "Copies": o.copies, "Spiral Binding": isYes(o.spiral) ? "Yes (1)" : "No",
     "Payment Mode": o.payment || "Pending", "Amount": money(o.amount),
     "Payment Status": o.paymentStatus, "Job Status": o.status
   }).map(([k, v]) => `<div class="detail-item"><small>${k}</small><b>${escapeHtml(v)}</b></div>`).join("")}</div>
+  <div style="margin-top:12px;">${renderFileLinks(o.fileUrls)}</div>
   <div class="detail-actions">
     <button onclick="printOrder('${o.id}')">Print Job Slip</button>
     <button class="secondary" onclick="setStatus('${o.id}','Printing')">Mark Printing</button>
     <button class="secondary" onclick="setStatus('${o.id}','Completed')">Mark Completed</button>
     ${o.paymentStatus !== "Received" ? `<button class="secondary" onclick="markPaid('${o.id}')">Mark Payment Received</button>` : `<span class="pill done" style="padding:9px 14px;">Payment Locked ✓</span>`}
+    <a class="wa-btn" href="${buildWhatsAppUrl(o)}" target="_blank" rel="noopener">WhatsApp Bill ↗</a>
   </div>`;
 }
 
-function updateOrder(id, fn) {
-  const list = getOrders();
-  const i = list.findIndex(o => o.id === id);
-  if (i < 0) return;
-  fn(list[i]);
-  saveOrders(list);
-  render();
+async function updateOrderRemote(id, updates) {
+  await postToBackend({ action: "updateOrder", id, updates });
+  await loadFromBackend();
   if (!$("jobDetail").classList.contains("hidden")) showDetail(id);
 }
-function setStatus(id, s) { updateOrder(id, o => o.status = s); }
-function setPaymentMode(id, mode) { updateOrder(id, o => { if (o.paymentStatus !== "Received") o.payment = mode; }); }
+function setStatus(id, s) { updateOrderRemote(id, { status: s }); }
+function setPaymentMode(id, mode) { updateOrderRemote(id, { payment: mode }); }
 function markPaid(id) {
+  const o = state.orders.find(x => String(x.id) === String(id));
+  if (!o) return;
   if (!confirm("Confirm payment received? Once marked Received, this accounting entry will be locked.")) return;
-  updateOrder(id, o => {
-    o.paymentStatus = "Received";
-    o.receivedAmount = o.amount;
-    if (!o.payment || o.payment === "Pending") o.payment = "Cash";
+  updateOrderRemote(id, {
+    paymentStatus: "Received",
+    receivedAmount: Number(o.amount) || 0,
+    payment: (!o.payment || o.payment === "Pending") ? "Cash" : o.payment
   });
 }
-
 function printOrder(id) {
-  const o = getOrders().find(x => x.id === id);
+  const o = state.orders.find(x => String(x.id) === String(id));
   if (!o) return;
   const w = window.open("", "_blank");
-  w.document.write(`<html><head><title>${escapeHtml(o.invoiceId || o.id)}</title></head><body style="font:15px Arial;padding:30px"><h2>RRS FlexoraHub — Print Job Slip</h2><hr><p><b>Order ID:</b> ${escapeHtml(o.invoiceId || o.id)}</p><p><b>Customer:</b> ${escapeHtml(o.name)} (${escapeHtml(o.mobile)})</p><p><b>File / Job:</b> ${escapeHtml(o.fileName)}</p><p><b>Specs:</b> ${o.printType === "bw" ? "Black & White" : "Color"}, ${o.sides === "single" ? "Single Side" : "Front & Back"}, Spiral: ${o.spiral ? "Yes" : "No"}</p><p><b>Pages:</b> ${o.pages} | <b>Copies:</b> ${o.copies}</p><p><b>Payment:</b> ${escapeHtml(o.payment)} / ${escapeHtml(o.paymentStatus)}</p><h3>Total Amount: ${money(o.amount)}</h3><script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.write(`<html><head><title>${escapeHtml(o.invoiceId || o.id)}</title></head><body style="font:15px Arial;padding:30px"><h2>RRS FlexoraHub — Print Job Slip</h2><hr><p><b>Order ID:</b> ${escapeHtml(o.invoiceId || o.id)}</p><p><b>Customer:</b> ${escapeHtml(o.name)} (${escapeHtml(o.mobile)})</p><p><b>File / Job:</b> ${escapeHtml(o.fileName)}</p><p><b>Specs:</b> ${o.printType === "bw" ? "Black & White" : "Color"}, ${o.sides === "single" ? "Single Side" : "Front & Back"}, Spiral: ${isYes(o.spiral) ? "Yes" : "No"}</p><p><b>Pages:</b> ${o.pages} | <b>Copies:</b> ${o.copies}</p><p><b>Payment:</b> ${escapeHtml(o.payment)} / ${escapeHtml(o.paymentStatus)}</p><h3>Total Amount: ${money(o.amount)}</h3><script>window.onload=()=>window.print()<\/script></body></html>`);
   w.document.close();
 }
 
-// --- MASTER RATES & JOBS ---
-$("savePricesBtn").addEventListener("click", () => {
-  const p = {
-    bw: { single: Math.max(0, +$("rateBwSingle").value || 0), double: Math.max(0, +$("rateBwDouble").value || 0) },
-    color: { single: Math.max(0, +$("rateColSingle").value || 0), double: Math.max(0, +$("rateColDouble").value || 0) },
-    spiral: Math.max(0, +$("rateSpiral").value || 0)
+$("dashSavePricesBtn").addEventListener("click", async () => {
+  const prices = {
+    bw: { single: Math.max(0, +$("dashBwSingle").value || 0), double: Math.max(0, +$("dashBwDouble").value || 0) },
+    color: { single: Math.max(0, +$("dashColSingle").value || 0), double: Math.max(0, +$("dashColDouble").value || 0) },
+    spiral: Math.max(0, +$("dashSpiral").value || 0)
   };
-  savePrices(p);
-  $("rateMsg").textContent = "Rates saved! Customer Portal will use these rates immediately.";
-  setTimeout(() => $("rateMsg").textContent = "", 3000);
+  $("dashRateMsg").textContent = "Saving A4 default prices...";
+  await postToBackend({ action: "savePrices", prices });
+  await loadFromBackend();
+  $("dashRateMsg").textContent = "Prices saved to Google Sheets! Orders & Customer Portal updated.";
+  setTimeout(() => $("dashRateMsg").textContent = "", 3000);
 });
 
-$("addMasterJobForm").addEventListener("submit", e => {
+$("addMasterJobForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const list = getMasterJobs();
-  list.push({
-    id: "MJ" + Date.now().toString().slice(-6),
+  await postToBackend({
+    action: "addMasterJob",
     jobTitle: $("masterJobTitle").value.trim(),
-    pages: Math.max(1, +$("masterJobPages").value || 1),
-    createdAt: new Date().toISOString()
+    pages: Math.max(1, +$("masterJobPages").value || 1)
   });
-  saveMasterJobs(list);
   $("addMasterJobForm").reset();
-  render();
+  await loadFromBackend();
 });
-function deleteMasterJob(id) {
+async function deleteMasterJob(id) {
   if (!confirm("Delete this Master Job?")) return;
-  saveMasterJobs(getMasterJobs().filter(j => j.id !== id));
-  render();
+  await postToBackend({ action: "deleteMasterJob", id });
+  await loadFromBackend();
 }
 
-// --- CUSTOMERS (Single, Bulk, View, Edit, Delete) ---
-$("addCustomerForm").addEventListener("submit", e => {
+$("addCustomerForm").addEventListener("submit", async e => {
   e.preventDefault();
-  upsertCustomer($("newCustName").value, $("newCustMobile").value);
+  await postToBackend({
+    action: "upsertCustomer",
+    name: $("newCustName").value.trim(),
+    mobile: $("newCustMobile").value.trim()
+  });
   $("addCustomerForm").reset();
-  render();
+  await loadFromBackend();
 });
 
-$("bulkAddBtn").addEventListener("click", () => {
-  const raw = $("bulkCustomers").value;
-  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+$("bulkAddBtn").addEventListener("click", async () => {
+  const lines = $("bulkCustomers").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   if (!lines.length) { alert("Paste at least one customer name."); return; }
-  let added = 0;
-  lines.forEach(line => {
+  const list = lines.map(line => {
     const parts = line.split(/[,\t]/).map(s => s.trim());
-    if (upsertCustomer(parts[0], parts[1] || "")) added++;
+    return { name: parts[0], mobile: parts[1] || "" };
   });
+  const resp = await postToBackend({ action: "bulkCustomers", list });
   $("bulkCustomers").value = "";
-  alert(`${added} new customer(s) added with sequential IDs.`);
-  render();
+  alert(`${resp.added || 0} new customer(s) added to Google Sheets.`);
+  await loadFromBackend();
 });
 
 function viewCustomer(id) {
-  const c = getCustomers().find(x => x.id === id);
+  const c = state.customers.find(x => String(x.id) === String(id));
   if (!c) return;
-  const orders = getOrders().filter(o => (c.mobile && o.mobile === c.mobile) || o.name.toLowerCase() === c.name.toLowerCase());
+  const orders = state.orders.filter(o => (c.mobile && String(o.mobile) === String(c.mobile)) || String(o.name).toLowerCase() === String(c.name).toLowerCase());
   const d = $("customerDetail");
   d.classList.remove("hidden");
   d.innerHTML = `<div class="panel-title"><div><h2>Customer ${escapeHtml(c.id)} — ${escapeHtml(c.name)}</h2><p>Mobile: ${escapeHtml(c.mobile || "Not provided")} · ${orders.length} order(s)</p></div><button class="action-link" onclick="$('customerDetail').classList.add('hidden')">Close ✕</button></div>${jobTableRows(orders)}`;
 }
 
-function editCustomer(id) {
-  const list = getCustomers();
-  const c = list.find(x => x.id === id);
+async function editCustomer(id) {
+  const c = state.customers.find(x => String(x.id) === String(id));
   if (!c) return;
   const newName = prompt("Edit Customer Name:", c.name);
   if (newName === null || !newName.trim()) return;
   const newMobile = prompt("Edit Mobile Number:", c.mobile || "");
   if (newMobile === null) return;
-  c.name = newName.trim();
-  c.mobile = newMobile.trim();
-  saveCustomers(list);
-  render();
+  await postToBackend({ action: "editCustomer", id, name: newName.trim(), mobile: newMobile.trim() });
+  await loadFromBackend();
 }
 
-function deleteCustomer(id) {
-  if (!confirm("Delete this customer from directory?")) return;
-  saveCustomers(getCustomers().filter(c => c.id !== id));
+async function deleteCustomer(id) {
+  if (!confirm("Delete this customer from Google Sheets?")) return;
+  await postToBackend({ action: "deleteCustomer", id });
   $("customerDetail").classList.add("hidden");
-  render();
+  await loadFromBackend();
 }
 
 $("search").addEventListener("input", render);
 $("statusFilter").addEventListener("change", render);
 $("custSearch").addEventListener("input", render);
+$("paySearch").addEventListener("input", render);
+$("payFilter").addEventListener("change", render);
 
 window.showDetail = showDetail;
 window.setStatus = setStatus;
@@ -951,9 +984,10 @@ window.deleteMasterJob = deleteMasterJob;
 window.viewCustomer = viewCustomer;
 window.editCustomer = editCustomer;
 window.deleteCustomer = deleteCustomer;
+window.recalcOrderRow = recalcOrderRow;
+window.saveOrderAmount = saveOrderAmount;
 
-loadPriceInputs();
-render();
+loadFromBackend();
 </script>
 </body>
 </html>
