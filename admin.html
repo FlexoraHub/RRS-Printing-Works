@@ -640,9 +640,29 @@ function renderFileLinks(fileUrlsStr) {
 function buildWhatsAppUrl(o) {
   let phone = String(o.mobile || "").replace(/\D/g, "");
   if (phone.length === 10) phone = "91" + phone;
-  const specs = `${o.printType === "bw" ? "B&W" : "Color"}, ${o.sides === "single" ? "Single Side" : "Front & Back"}, ${o.pages} page(s) x ${o.copies} cop(ies)${isYes(o.spiral) ? ", With Spiral" : ""}`;
-  const msg = `Hello ${o.name},%0A%0AYour print order at *RRS FlexoraHub* is ready!%0A*Order ID:* ${o.invoiceId || o.id}%0A*File:* ${o.fileName}%0A*Details:* ${specs}%0A*Total Amount:* ₹${Number(o.amount || 0).toFixed(2)}%0A%0APay via GPay / UPI ID: *${UPI_ID}* (ROHITH RAGAV)%0AThank you!`;
-  return `https://wa.me/${phone}?text=${msg}`;
+
+  const color = o.printType === "bw" ? "Black & White" : "Color";
+  const side = o.sides === "single" ? "Single Side" : "Front & Back";
+  const total = Number(o.amount || 0);
+  const paid = o.paymentStatus === "Received" ? Number(o.receivedAmount || total) : Number(o.receivedAmount || 0);
+  const balance = Math.max(0, total - paid);
+
+  const lines = [
+    `*Name of the Customer:* ${o.name}`,
+    `*Name of the Job:* ${o.fileName}`,
+    `*Number of Pages:* ${o.pages} Pages`,
+    `*Print Color:* ${color}`,
+    `*Print Side:* ${side}`,
+    "--------------------------------",
+    `*Grand Total:* ₹${total.toFixed(2)}`,
+    `*Amount Paid:* ₹${paid.toFixed(2)}`,
+    `*Balance to be Paid:* ₹${balance.toFixed(2)}`,
+    "--------------------------------",
+    `Pay via GPay / UPI: ${UPI_ID} (ROHITH RAGAV)`,
+    "Thank you for choosing RRS FlexoraHub!"
+  ];
+
+  return `https://wa.me/${phone}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
 function jobTableRows(list) {
@@ -746,7 +766,10 @@ function render() {
         <td><b>${escapeHtml(o.invoiceId || o.id)}</b></td>
         <td><b>${escapeHtml(o.name)}</b><br><small class="muted">${escapeHtml(o.mobile || "No mobile")}</small></td>
         <td>${escapeHtml(o.fileName)}<br><small class="muted">${o.printType === "bw" ? "B&W" : "Color"} · ${o.sides === "single" ? "Single" : "Front&Back"} · ${o.pages}p × ${o.copies}</small></td>
-        <td><b style="font-size:14px;color:var(--primary);">${money(o.amount)}</b></td>
+        <td>
+          <input class="inline-input" type="number" step="0.5" min="0" id="payAmt_${o.id}" value="${Number(o.amount || 0)}" style="width:92px;">
+          <button class="action-link" onclick="updatePayAmount('${o.id}')" title="Save edited amount">Save</button>
+        </td>
         <td>${payPill(o.paymentStatus)}</td>
         <td><a class="wa-btn" href="${buildWhatsAppUrl(o)}" target="_blank" rel="noopener">Send Payment Details ↗</a></td>
       </tr>`).join("")}</tbody></table></div>`
@@ -996,6 +1019,12 @@ window.deleteMasterJob = deleteMasterJob;
 window.viewCustomer = viewCustomer;
 window.editCustomer = editCustomer;
 window.deleteCustomer = deleteCustomer;
+async function updatePayAmount(id) {
+  const amt = Math.max(0, Number($("payAmt_" + id)?.value || 0));
+  await postToBackend({ action: "updateOrder", id, updates: { amount: amt } });
+  await loadFromBackend();
+}
+window.updatePayAmount = updatePayAmount;
 window.recalcOrderRow = recalcOrderRow;
 window.saveOrderAmount = saveOrderAmount;
 
