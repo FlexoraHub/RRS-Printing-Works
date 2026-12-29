@@ -295,6 +295,7 @@
     .tabs { padding: 0 12px; }
   }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 
@@ -365,8 +366,8 @@
     <!-- Row 3 -->
     <div class="grid-3">
       <div class="field">
-        <label class="lbl" for="file">Upload File <span style="font-weight:400;color:#64748b">(PDF recommended)</span></label>
-        <input id="file" type="file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.ppt,.pptx">
+        <label class="lbl" for="file">Upload Files <span style="font-weight:400;color:#64748b">(PDF, Images, Docs - multiple allowed)</span></label>
+        <input id="file" type="file" required multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt">
         <div id="fileInfo" class="file-meta">No file selected yet.</div>
       </div>
 
@@ -408,9 +409,7 @@
           Pay Using UPI ↗
         </a>
       </div>
-      <div class="field" style="margin:0;">
-        <input id="utr" type="text" placeholder="Enter Payment Reference / UTR after payment">
-      </div>
+
     </div>
 
     <!-- Bottom Summary Bar matching reference -->
@@ -510,7 +509,11 @@ function escapeHtml(s) {
 }
 
 const $ = id => document.getElementById(id);
-let selectedFile = null;
+let selectedFiles = [];
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
 
 // Toggle button group logic
 document.querySelectorAll(".toggle-group").forEach(group => {
@@ -541,12 +544,58 @@ $("customerName").addEventListener("input", () => {
   }
 });
 
-// File upload preview
-$("file").addEventListener("change", e => {
-  selectedFile = e.target.files[0] || null;
-  $("fileInfo").textContent = selectedFile
-    ? `${selectedFile.name} · ${(selectedFile.size / 1024).toFixed(1)} KB`
-    : "No file selected yet.";
+// Multi-file upload preview + automatic PDF & Image page count
+$("file").addEventListener("change", async e => {
+  selectedFiles = Array.from(e.target.files || []);
+  if (!selectedFiles.length) {
+    $("fileInfo").textContent = "No file selected yet.";
+    return;
+  }
+
+  $("fileInfo").textContent = "Counting pages / images...";
+  let totalPages = 0;
+  let pdfCount = 0;
+  let imgCount = 0;
+  let otherCount = 0;
+  const summaryParts = [];
+
+  for (const file of selectedFiles) {
+    const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+    const isImg = file.type.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(file.name);
+
+    if (isPdf) {
+      pdfCount++;
+      try {
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        totalPages += pdf.numPages;
+        summaryParts.push(`${file.name} (${pdf.numPages} pg)`);
+      } catch (err) {
+        totalPages += 1;
+        summaryParts.push(`${file.name} (count failed, set 1)`);
+      }
+    } else if (isImg) {
+      imgCount++;
+      totalPages += 1;
+    } else {
+      otherCount++;
+      totalPages += 1;
+      summaryParts.push(`${file.name} (1 pg)`);
+    }
+  }
+
+  if (totalPages > 0) {
+    $("pages").value = totalPages;
+    updateEstimate();
+  }
+
+  const labels = [];
+  if (pdfCount) labels.push(`${pdfCount} PDF`);
+  if (imgCount) labels.push(`${imgCount} Image${imgCount > 1 ? "s" : ""}`);
+  if (otherCount) labels.push(`${otherCount} File${otherCount > 1 ? "s" : ""}`);
+
+  $("fileInfo").innerHTML = `<b>${selectedFiles.length} file(s) selected</b> (${labels.join(", ")}) · Total: <b>${totalPages} page(s)</b>` +
+    (summaryParts.length ? `<br><span style="color:#64748b">${escapeHtml(summaryParts.slice(0, 3).join(", "))}${summaryParts.length > 3 ? " ..." : ""}</span>` : "");
 });
 
 function currentOrder() {
@@ -599,7 +648,7 @@ updateEstimate();
 
 $("orderForm").addEventListener("submit", e => {
   e.preventDefault();
-  if (!selectedFile) { alert("Please select a file to upload."); return; }
+  if (!selectedFiles.length) { alert("Please select at least one file to upload."); return; }
   const name = $("customerName").value.trim();
   const mobile = $("mobile").value.trim();
   if (!/^[0-9+\-\s]{10,15}$/.test(mobile)) {
@@ -618,13 +667,13 @@ $("orderForm").addEventListener("submit", e => {
     createdAt: new Date().toISOString(),
     name,
     mobile,
-    fileName: selectedFile.name,
-    fileSize: selectedFile.size,
-    fileNote: "File selected in customer browser. Actual file transfer will be connected in Google Sheets/Drive backend.",
+    fileName: selectedFiles.map(f => f.name).join(", "),
+    fileSize: selectedFiles.reduce((s, f) => s + f.size, 0),
+    fileNote: `${selectedFiles.length} file(s) selected in customer browser. Actual file transfer will be connected in Google Sheets/Drive backend.`,
     ...o,
     notes: $("notes").value.trim(),
     payment: $("payment").value,
-    utr: $("utr").value.trim(),
+    utr: "",
     amount,
     status: "New",
     paymentStatus: "Pending",
