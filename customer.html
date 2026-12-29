@@ -107,6 +107,9 @@
     gap: 20px 24px;
     margin-bottom: 22px;
   }
+  .field {
+    position: relative;
+  }
   .field label.lbl {
     display: block;
     font-size: 13px;
@@ -150,6 +153,39 @@
     color: var(--muted);
     margin-top: 6px;
     line-height: 1.45;
+  }
+
+  /* Live Searchable Suggestion Dropdown (like Bus Route Form) */
+  .suggest-list {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #bfd4fa;
+    border-radius: 8px;
+    box-shadow: 0 10px 24px rgba(3, 64, 171, 0.12);
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 50;
+  }
+  .suggest-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+  }
+  .suggest-item:last-child { border-bottom: 0; }
+  .suggest-item:hover {
+    background: #eef4ff;
+    color: var(--primary);
+  }
+  .suggest-item small {
+    color: var(--muted);
+    font-size: 11.5px;
   }
 
   .toggle-group {
@@ -205,42 +241,65 @@
   .submit-btn:hover { background: var(--primary-hover); }
   .submit-btn:active { transform: scale(0.99); }
 
-  /* Master Orders Payment Panel */
-  .master-card {
+  /* Master Orders Summary & UPI Bar */
+  .bottom-bar {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr 0.95fr;
+    gap: 20px;
+    align-items: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #edf2f7;
+  }
+  .summary-box {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
     background: var(--summary-bg);
     border: 1px solid var(--summary-border);
     border-radius: 12px;
-    padding: 20px 24px;
-    margin: 18px 0 22px;
+    padding: 14px 18px;
+    text-align: center;
   }
-  .master-details {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    margin-bottom: 16px;
-  }
-  .master-item {
-    background: #fff;
-    border: 1px solid #dbe7fb;
-    border-radius: 8px;
-    padding: 12px 14px;
-  }
-  .master-item span {
+  .summary-item span {
     display: block;
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-bottom: 4px;
+    font-size: 12px;
     font-weight: 600;
+    color: #3b5998;
+    margin-bottom: 4px;
   }
-  .master-item strong {
+  .summary-item strong {
     display: block;
-    font-size: 18px;
-    color: var(--primary);
+    font-size: 20px;
     font-weight: 800;
+    color: var(--primary);
   }
-  .upi-box {
-    margin-top: 12px;
+  .pay-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 14px;
     background: #fff;
+  }
+  .pay-box label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 6px;
+  }
+  .pay-box select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+    background: #fff;
+    outline: none;
+  }
+
+  .upi-box {
+    margin-top: 18px;
+    background: #f0f6ff;
     border: 1px solid #bfd4fa;
     border-radius: 10px;
     padding: 14px 18px;
@@ -263,6 +322,7 @@
     align-items: center;
     gap: 6px;
     box-shadow: 0 3px 10px rgba(3, 64, 171, 0.2);
+    cursor: pointer;
   }
   .upi-pay-btn:hover { background: var(--primary-hover); }
 
@@ -279,10 +339,11 @@
     background: #f8fafc;
     border: 1px dashed #cbd5e1;
     border-radius: 10px;
-    padding: 18px;
+    padding: 16px;
     text-align: center;
     color: var(--muted);
     font-size: 13px;
+    margin-bottom: 18px;
   }
   .hidden { display: none !important; }
   footer {
@@ -293,12 +354,14 @@
   }
 
   @media (max-width: 900px) {
-    .grid-3, .master-details { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .bottom-bar { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
-    .grid-3, .grid-2, .master-details { grid-template-columns: 1fr; }
+    .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    .summary-box { grid-template-columns: 1fr 1fr; }
     .card-body { padding: 20px 16px 24px; }
-    .submit-btn { width: 100%; }
+    .submit-btn { width: 100%; min-width: auto; }
     .tabs { padding: 0 12px; }
   }
 </style>
@@ -322,7 +385,6 @@
   <form id="orderForm" class="card-body tab-view">
     <h1 class="section-title">Printer Job Entry</h1>
 
-    <!-- Row 1: Exact requested sequence -->
     <div class="grid-3">
       <div class="field">
         <label class="lbl" for="customerName">Name of the Customer</label>
@@ -342,7 +404,6 @@
       </div>
     </div>
 
-    <!-- Row 2: Locked Total Pages + Print Color + Print Side -->
     <div class="grid-3">
       <div class="field">
         <label class="lbl" for="pages">Total Number of Pages</label>
@@ -368,7 +429,6 @@
       </div>
     </div>
 
-    <!-- Row 3: Binding / Spiral + Copies -->
     <div class="grid-2">
       <div class="field">
         <label class="lbl">Binding / Spiral</label>
@@ -392,62 +452,119 @@
     <div id="success" class="success hidden"></div>
   </form>
 
-  <!-- TAB 2: MASTER ORDERS (Select Name -> View Amount -> Pay Directly via Any UPI App) -->
-  <section id="masterTab" class="card-body tab-view hidden">
-    <h1 class="section-title">Master Orders Payment</h1>
+  <!-- TAB 2: MASTER ORDERS (Live Search Customer Name -> Mobile -> Admin Job -> Select Options -> Auto Total -> Pay UPI / Cash) -->
+  <form id="masterForm" class="card-body tab-view hidden">
+    <h1 class="section-title">Master Orders</h1>
 
+    <!-- Row 1: Searchable Customer Name (live prefix/sequence suggest) + Mobile Number -->
     <div class="grid-2">
       <div class="field">
-        <label class="lbl" for="masterCustomerSelect">Select Customer Name</label>
-        <select id="masterCustomerSelect">
-          <option value="">-- Select Your Name --</option>
+        <label class="lbl" for="mCustomerName">Customer Name</label>
+        <input id="mCustomerName" type="text" autocomplete="off" required placeholder="Type name (e.g. K for Kumar)...">
+        <div id="mSuggestList" class="suggest-list hidden"></div>
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="mMobile">Mobile Number</label>
+        <input id="mMobile" type="tel" required inputmode="tel" placeholder="10-digit Mobile Number">
+      </div>
+    </div>
+
+    <!-- Row 2: Master Job Selection (from Admin) + Locked Page Count + Copies -->
+    <div class="grid-3">
+      <div class="field">
+        <label class="lbl" for="mJobSelect">Select Job Work</label>
+        <select id="mJobSelect" required>
+          <option value="">-- Select Master Job --</option>
         </select>
       </div>
 
       <div class="field">
-        <label class="lbl" for="masterPaymentMode">Payment Mode</label>
-        <select id="masterPaymentMode">
-          <option value="GPay">Pay Using GPay / Any UPI App</option>
+        <label class="lbl" for="mPages">Number of Pages</label>
+        <input id="mPages" type="number" value="0" readonly tabindex="-1" title="Page count set by Admin">
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="mCopies">Number of Copies</label>
+        <input id="mCopies" type="number" min="1" value="1" required placeholder="1">
+      </div>
+    </div>
+
+    <!-- Row 3: Print Color + Print Side + Binding / Spiral -->
+    <div class="grid-3">
+      <div class="field">
+        <label class="lbl">Print Color</label>
+        <div class="toggle-group" data-target="mPrintType">
+          <button type="button" class="toggle-btn active" data-value="bw">Black &amp; White</button>
+          <button type="button" class="toggle-btn" data-value="color">Color</button>
+        </div>
+        <input type="hidden" id="mPrintType" value="bw">
+      </div>
+
+      <div class="field">
+        <label class="lbl">Print Side</label>
+        <div class="toggle-group" data-target="mSides">
+          <button type="button" class="toggle-btn active" data-value="single">Single Side</button>
+          <button type="button" class="toggle-btn" data-value="double">Front &amp; Back</button>
+        </div>
+        <input type="hidden" id="mSides" value="single">
+      </div>
+
+      <div class="field">
+        <label class="lbl">Binding / Spiral</label>
+        <div class="toggle-group" data-target="mSpiralVal">
+          <button type="button" class="toggle-btn active" data-value="no">Without Spiral</button>
+          <button type="button" class="toggle-btn" data-value="yes">With Spiral</button>
+        </div>
+        <input type="hidden" id="mSpiralVal" value="no">
+      </div>
+    </div>
+
+    <!-- UPI Direct Pay Box (shown when GPay selected) -->
+    <div id="mUpiBox" class="upi-box hidden">
+      <div>
+        <b>Pay Using GPay / UPI</b> — UPI ID: <strong id="mUpiId">9342451882@nyes</strong>
+        <div style="color:#475569;font-size:12px;margin-top:3px;">
+          Payee: <b>ROHITH RAGAV</b> &nbsp;|&nbsp; Amount to pay: <strong id="mUpiAmount" style="color:rgb(3,64,171);">₹0</strong>
+        </div>
+      </div>
+      <a id="mUpiPayBtn" href="#" class="upi-pay-btn">Pay Using UPI ↗</a>
+    </div>
+
+    <!-- Bottom Summary Bar -->
+    <div class="bottom-bar">
+      <div class="summary-box">
+        <div class="summary-item">
+          <span>Paper QTY</span>
+          <strong id="mSumQty">0</strong>
+        </div>
+        <div class="summary-item">
+          <span>Amt / Sheet</span>
+          <strong id="mSumRate">₹0</strong>
+        </div>
+        <div class="summary-item">
+          <span>Spiral</span>
+          <strong id="mSumSpiral">₹0</strong>
+        </div>
+        <div class="summary-item">
+          <span>Grand Total</span>
+          <strong id="mTotal">₹0</strong>
+        </div>
+      </div>
+
+      <div class="pay-box">
+        <label for="mPayment">Payment Method</label>
+        <select id="mPayment">
           <option value="Cash">Cash</option>
+          <option value="GPay">GPay / UPI</option>
         </select>
       </div>
+
+      <button type="submit" class="submit-btn" style="min-width:auto;height:100%;min-height:62px;">Submit Master Order</button>
     </div>
 
-    <div id="masterEmpty" class="empty-note">
-      Select your name from the dropdown above to view your order amount and complete payment.
-    </div>
-
-    <div id="masterPanel" class="master-card hidden">
-      <div class="master-details">
-        <div class="master-item">
-          <span>Order / File</span>
-          <strong id="mOrderTitle" style="font-size:15px;color:#1e293b;">-</strong>
-        </div>
-        <div class="master-item">
-          <span>Quantity / Pages</span>
-          <strong id="mOrderQty">0</strong>
-        </div>
-        <div class="master-item">
-          <span>Amount to Pay</span>
-          <strong id="mOrderAmount">₹0</strong>
-        </div>
-      </div>
-
-      <div id="masterUpiBox" class="upi-box">
-        <div>
-          <b>UPI ID:</b> <strong id="mUpiId">9342451882@nyes</strong> &nbsp;|&nbsp;
-          <span style="color:#475569;">Payee: <b>ROHITH RAGAV</b></span>
-        </div>
-        <a id="mUpiPayBtn" href="#" class="upi-pay-btn">Pay Using UPI ↗</a>
-      </div>
-
-      <div class="submit-row" style="border-top:0;padding-top:14px;">
-        <button type="button" id="masterConfirmBtn" class="submit-btn">Confirm Payment &amp; Submit</button>
-      </div>
-    </div>
-
-    <div id="masterSuccess" class="success hidden"></div>
-  </section>
+    <div id="mSuccess" class="success hidden"></div>
+  </form>
 </div>
 
 <footer>RRS FlexoraHub · Print • Design • Tech • Solutions</footer>
@@ -476,22 +593,15 @@ function getOrders() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); }
   catch (e) { return []; }
 }
-function saveOrders(list) {
-  localStorage.setItem(STORE_KEY, JSON.stringify(list));
-}
+function saveOrders(list) { localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
 function getCustomers() {
   try { return JSON.parse(localStorage.getItem(CUST_KEY) || "[]"); }
   catch (e) { return []; }
 }
-function saveCustomers(list) {
-  localStorage.setItem(CUST_KEY, JSON.stringify(list));
-}
-function getMasterOrders() {
+function saveCustomers(list) { localStorage.setItem(CUST_KEY, JSON.stringify(list)); }
+function getMasterJobs() {
   try { return JSON.parse(localStorage.getItem(MASTER_KEY) || "[]"); }
   catch (e) { return []; }
-}
-function saveMasterOrders(list) {
-  localStorage.setItem(MASTER_KEY, JSON.stringify(list));
 }
 function upsertCustomer(name, mobile) {
   const cleanName = String(name || "").trim();
@@ -539,12 +649,15 @@ document.querySelectorAll(".tab-item").forEach(btn => {
     document.querySelectorAll(".tab-item").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
-    $(target === "portalTab" ? "orderForm" : "masterTab").classList.remove("hidden");
-    if (target === "masterTab") loadMasterDropdown();
+    $(target === "portalTab" ? "orderForm" : "masterForm").classList.remove("hidden");
+    if (target === "masterTab") {
+      loadMasterJobsDropdown();
+      updateMasterEstimate();
+    }
   });
 });
 
-// Toggle button group logic
+// Toggle button group logic (works for BOTH tabs)
 document.querySelectorAll(".toggle-group").forEach(group => {
   const targetId = group.dataset.target;
   const buttons = group.querySelectorAll(".toggle-btn");
@@ -553,11 +666,12 @@ document.querySelectorAll(".toggle-group").forEach(group => {
       buttons.forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       $(targetId).value = btn.dataset.value;
+      if (targetId.startsWith("m")) updateMasterEstimate();
     });
   });
 });
 
-// Customer autocomplete
+// --- TAB 1: PRINTER JOB PORTAL ---
 function loadCustomerSuggestions() {
   const list = getCustomers();
   $("customerSuggestions").innerHTML = list
@@ -567,12 +681,9 @@ function loadCustomerSuggestions() {
 $("customerName").addEventListener("input", () => {
   const val = $("customerName").value.trim().toLowerCase();
   const match = getCustomers().find(c => c.name.toLowerCase() === val);
-  if (match && match.mobile) {
-    $("mobile").value = match.mobile;
-  }
+  if (match && match.mobile) $("mobile").value = match.mobile;
 });
 
-// Multi-file upload + automatic locked PDF & Image page count
 $("file").addEventListener("change", async e => {
   selectedFiles = Array.from(e.target.files || []);
   if (!selectedFiles.length) {
@@ -580,18 +691,13 @@ $("file").addEventListener("change", async e => {
     $("fileInfo").textContent = "No file selected yet.";
     return;
   }
-
   $("fileInfo").textContent = "Counting pages / images...";
-  let totalPages = 0;
-  let pdfCount = 0;
-  let imgCount = 0;
-  let otherCount = 0;
+  let totalPages = 0, pdfCount = 0, imgCount = 0, otherCount = 0;
   const summaryParts = [];
 
   for (const file of selectedFiles) {
     const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
     const isImg = file.type.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(file.name);
-
     if (isPdf) {
       pdfCount++;
       try {
@@ -612,31 +718,21 @@ $("file").addEventListener("change", async e => {
       summaryParts.push(`${file.name} (1 pg)`);
     }
   }
-
   $("pages").value = totalPages;
-
   const labels = [];
   if (pdfCount) labels.push(`${pdfCount} PDF`);
   if (imgCount) labels.push(`${imgCount} Image${imgCount > 1 ? "s" : ""}`);
   if (otherCount) labels.push(`${otherCount} File${otherCount > 1 ? "s" : ""}`);
-
   $("fileInfo").innerHTML = `<b>${selectedFiles.length} file(s)</b> (${labels.join(", ")}) · Locked: <b>${totalPages} page(s)</b>` +
     (summaryParts.length ? `<br><span style="color:#64748b">${escapeHtml(summaryParts.slice(0, 3).join(", "))}${summaryParts.length > 3 ? " ..." : ""}</span>` : "");
 });
 
-// Submit Print Order (calculates amount silently using admin-configured prices for admin dashboard)
 $("orderForm").addEventListener("submit", e => {
   e.preventDefault();
-  if (!selectedFiles.length) {
-    alert("Please upload at least one document or image.");
-    return;
-  }
+  if (!selectedFiles.length) { alert("Please upload at least one document or image."); return; }
   const name = $("customerName").value.trim();
   const mobile = $("mobile").value.trim();
-  if (!/^[0-9+\-\s]{10,15}$/.test(mobile)) {
-    alert("Please enter a valid mobile number.");
-    return;
-  }
+  if (!/^[0-9+\-\s]{10,15}$/.test(mobile)) { alert("Please enter a valid mobile number."); return; }
 
   const pages = Math.max(1, +$("pages").value || 1);
   const copies = Math.max(1, +$("copies").value || 1);
@@ -644,12 +740,10 @@ $("orderForm").addEventListener("submit", e => {
   const sides = $("sides").value;
   const spiral = $("spiralVal").value === "yes";
 
-  // Price calculation synced from Admin price config
-  // Spiral rule: 1 spiral per customer (not multiplied by copies)
   const prices = getPrices();
   const sheetsPerCopy = sides === "double" ? Math.ceil(pages / 2) : pages;
   const ratePerSheet = Number(prices[printType][sides] || 0);
-  const spiralCost = spiral ? Number(prices.spiral || 0) : 0;
+  const spiralCost = spiral ? Number(prices.spiral || 0) : 0; // 1 spiral per customer
   const amount = (sheetsPerCopy * copies * ratePerSheet) + spiralCost;
 
   const existed = getCustomers().some(c => c.name.toLowerCase() === name.toLowerCase() || c.mobile === mobile);
@@ -658,26 +752,17 @@ $("orderForm").addEventListener("submit", e => {
 
   const order = {
     id: "PR" + Date.now().toString().slice(-8),
+    source: "Portal",
     createdAt: new Date().toISOString(),
     name,
     mobile,
     fileName: selectedFiles.map(f => f.name).join(", "),
     fileSize: selectedFiles.reduce((s, f) => s + f.size, 0),
     fileNote: `${selectedFiles.length} file(s) uploaded by customer.`,
-    printType,
-    sides,
-    paper: "A4",
-    quality: "normal",
-    pages,
-    copies,
-    spiral,
-    notes: "",
-    payment: "Pending",
-    utr: "",
-    amount,
-    status: "New",
-    paymentStatus: "Pending",
-    receivedAmount: 0
+    printType, sides, paper: "A4", quality: "normal",
+    pages, copies, spiral, notes: "",
+    payment: "Pending", utr: "", amount,
+    status: "New", paymentStatus: "Pending", receivedAmount: 0
   };
 
   const list = getOrders();
@@ -688,68 +773,153 @@ $("orderForm").addEventListener("submit", e => {
   $("success").innerHTML = `Print order <b>${escapeHtml(order.id)}</b> submitted successfully! (${pages} page(s) × ${copies} cop${copies > 1 ? "ies" : "y"}).${!existed ? " <br><small>New customer added to records.</small>" : ""}`;
 });
 
-// --- MASTER ORDERS TAB LOGIC ---
-function loadMasterDropdown() {
-  const list = getMasterOrders().filter(m => m.paymentStatus !== "Received");
-  const sel = $("masterCustomerSelect");
-  const prev = sel.value;
-  sel.innerHTML = `<option value="">-- Select Your Name --</option>` +
-    list.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.customerName)} (${fmtShort(m.amount)})</option>`).join("");
-  if (list.some(m => m.id === prev)) sel.value = prev;
-  updateMasterPanel();
-}
+// --- TAB 2: MASTER ORDERS (Live Search Suggestions + Auto Price + Direct UPI) ---
+const mNameInput = $("mCustomerName");
+const mSuggestList = $("mSuggestList");
 
-function updateMasterPanel() {
-  const id = $("masterCustomerSelect").value;
-  const mode = $("masterPaymentMode").value;
-  const order = getMasterOrders().find(m => m.id === id);
-
-  if (!order) {
-    $("masterPanel").classList.add("hidden");
-    $("masterEmpty").classList.remove("hidden");
+function renderCustomerSuggest(query) {
+  const q = String(query || "").trim().toLowerCase();
+  const all = getCustomers();
+  if (!q) {
+    mSuggestList.classList.add("hidden");
     return;
   }
+  // Prefix matches first, then contains matches (like bus route search)
+  const starts = all.filter(c => c.name.toLowerCase().startsWith(q));
+  const includes = all.filter(c => !c.name.toLowerCase().startsWith(q) && c.name.toLowerCase().includes(q));
+  const matches = [...starts, ...includes].slice(0, 8);
 
-  $("masterEmpty").classList.add("hidden");
-  $("masterPanel").classList.remove("hidden");
-  $("mOrderTitle").textContent = order.jobTitle || "Master Print Order";
-  $("mOrderQty").textContent = order.quantity || "-";
-  $("mOrderAmount").textContent = fmtShort(order.amount);
-
-  const isUpi = mode === "GPay";
-  $("masterUpiBox").classList.toggle("hidden", !isUpi);
-  if (isUpi) {
-    const formattedAmt = Number(order.amount || 0).toFixed(2);
-    const pn = encodeURIComponent("ROHITH RAGAV");
-    const tn = encodeURIComponent(`RRS Master Order - ${order.customerName}`);
-    $("mUpiPayBtn").href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${pn}&am=${formattedAmt}&cu=INR&tn=${tn}`;
+  if (!matches.length) {
+    mSuggestList.classList.add("hidden");
+    return;
   }
+  mSuggestList.innerHTML = matches.map(c =>
+    `<div class="suggest-item" data-name="${escapeHtml(c.name)}" data-mobile="${escapeHtml(c.mobile || "")}">
+      <span><b>${escapeHtml(c.name)}</b></span>
+      <small>${escapeHtml(c.mobile || "")}</small>
+    </div>`
+  ).join("");
+  mSuggestList.classList.remove("hidden");
+
+  mSuggestList.querySelectorAll(".suggest-item").forEach(item => {
+    item.addEventListener("mousedown", e => {
+      e.preventDefault();
+      mNameInput.value = item.dataset.name;
+      if (item.dataset.mobile) $("mMobile").value = item.dataset.mobile;
+      mSuggestList.classList.add("hidden");
+    });
+  });
 }
 
-$("masterCustomerSelect").addEventListener("change", updateMasterPanel);
-$("masterPaymentMode").addEventListener("change", updateMasterPanel);
+mNameInput.addEventListener("input", () => renderCustomerSuggest(mNameInput.value));
+mNameInput.addEventListener("focus", () => renderCustomerSuggest(mNameInput.value));
+mNameInput.addEventListener("blur", () => setTimeout(() => mSuggestList.classList.add("hidden"), 150));
 
-$("masterConfirmBtn").addEventListener("click", () => {
-  const id = $("masterCustomerSelect").value;
-  const mode = $("masterPaymentMode").value;
-  const list = getMasterOrders();
-  const idx = list.findIndex(m => m.id === id);
-  if (idx < 0) return;
+function loadMasterJobsDropdown() {
+  const jobs = getMasterJobs();
+  const sel = $("mJobSelect");
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">-- Select Master Job --</option>` +
+    jobs.map(j => `<option value="${escapeHtml(j.id)}">${escapeHtml(j.jobTitle)} (${escapeHtml(j.pages)} pages)</option>`).join("");
+  if (jobs.some(j => j.id === prev)) sel.value = prev;
+  const selected = jobs.find(j => j.id === sel.value);
+  $("mPages").value = selected ? Number(selected.pages || 0) : 0;
+}
 
-  list[idx].payment = mode;
-  list[idx].paymentStatus = mode === "GPay" ? "Submitted (UPI)" : "Pending Cash";
-  list[idx].paidAt = new Date().toISOString();
-  saveMasterOrders(list);
+$("mJobSelect").addEventListener("change", () => {
+  const job = getMasterJobs().find(j => j.id === $("mJobSelect").value);
+  $("mPages").value = job ? Number(job.pages || 0) : 0;
+  updateMasterEstimate();
+});
 
-  $("masterSuccess").classList.remove("hidden");
-  $("masterSuccess").innerHTML = `Order payment details for <b>${escapeHtml(list[idx].customerName)}</b> (${fmtShort(list[idx].amount)} via ${escapeHtml(mode)}) submitted successfully!`;
-  $("masterPanel").classList.add("hidden");
-  $("masterEmpty").classList.remove("hidden");
-  loadMasterDropdown();
+$("mCopies").addEventListener("input", updateMasterEstimate);
+$("mPayment").addEventListener("change", () => {
+  $("mUpiBox").classList.toggle("hidden", $("mPayment").value !== "GPay");
+  updateMasterEstimate();
+});
+
+function updateMasterEstimate() {
+  const pages = Math.max(0, +$("mPages").value || 0);
+  const copies = Math.max(1, +$("mCopies").value || 1);
+  const printType = $("mPrintType").value;
+  const sides = $("mSides").value;
+  const spiral = $("mSpiralVal").value === "yes";
+
+  const prices = getPrices();
+  const sheetsPerCopy = sides === "double" ? Math.ceil(pages / 2) : pages;
+  const totalSheets = sheetsPerCopy * copies;
+  const ratePerSheet = Number(prices[printType][sides] || 0);
+  const spiralCost = spiral && pages > 0 ? Number(prices.spiral || 0) : 0; // 1 spiral per customer
+  const grandTotal = (totalSheets * ratePerSheet) + spiralCost;
+
+  $("mSumQty").textContent = totalSheets;
+  $("mSumRate").textContent = fmtShort(ratePerSheet);
+  $("mSumSpiral").textContent = fmtShort(spiralCost);
+  $("mTotal").textContent = fmtShort(grandTotal);
+
+  $("mUpiAmount").textContent = fmtShort(grandTotal);
+  const formattedAmt = Number(grandTotal).toFixed(2);
+  const pn = encodeURIComponent("ROHITH RAGAV");
+  const jobText = $("mJobSelect").options[$("mJobSelect").selectedIndex]?.text || "Master Order";
+  const tn = encodeURIComponent(`RRS ${jobText}`);
+  $("mUpiPayBtn").href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${pn}&am=${formattedAmt}&cu=INR&tn=${tn}`;
+
+  return grandTotal;
+}
+
+// Submit Master Order to Admin Dashboard
+$("masterForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = mNameInput.value.trim();
+  const mobile = $("mMobile").value.trim();
+  const job = getMasterJobs().find(j => j.id === $("mJobSelect").value);
+
+  if (!name) { alert("Please enter your name."); return; }
+  if (!/^[0-9+\-\s]{10,15}$/.test(mobile)) { alert("Please enter a valid mobile number."); return; }
+  if (!job) { alert("Please select a Master Job work."); return; }
+
+  const pages = Number(job.pages || 0);
+  const copies = Math.max(1, +$("mCopies").value || 1);
+  const printType = $("mPrintType").value;
+  const sides = $("mSides").value;
+  const spiral = $("mSpiralVal").value === "yes";
+  const payment = $("mPayment").value;
+  const amount = updateMasterEstimate();
+
+  upsertCustomer(name, mobile);
+  loadCustomerSuggestions();
+
+  const order = {
+    id: "MO" + Date.now().toString().slice(-8),
+    source: "Master Order",
+    createdAt: new Date().toISOString(),
+    name,
+    mobile,
+    fileName: job.jobTitle,
+    fileSize: 0,
+    fileNote: `Master Order: ${job.jobTitle} (${pages} pages)`,
+    printType, sides, paper: "A4", quality: "normal",
+    pages, copies, spiral, notes: "",
+    payment,
+    utr: "",
+    amount,
+    status: "New",
+    paymentStatus: payment === "GPay" ? "Paid (UPI)" : "Pending Cash",
+    receivedAmount: payment === "GPay" ? amount : 0
+  };
+
+  const list = getOrders();
+  list.unshift(order);
+  saveOrders(list);
+
+  $("mSuccess").classList.remove("hidden");
+  $("mSuccess").innerHTML = `Master order <b>${escapeHtml(order.id)}</b> submitted! Total: <b>${fmtShort(amount)}</b> (${escapeHtml(payment)}).`;
 });
 
 $("mUpiId").textContent = UPI_ID;
 loadCustomerSuggestions();
+loadMasterJobsDropdown();
+updateMasterEstimate();
 </script>
 </body>
 </html>
