@@ -1,61 +1,447 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RRS Print Desk | Customer</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#17243a;font-family:Inter,Segoe UI,Arial,sans-serif;font-size:14px}.topbar{min-height:72px;background:#fff;border-bottom:1px solid #e6eaf0;display:flex;align-items:center;justify-content:space-between;padding:8px max(5vw,24px);gap:14px}.brand{display:flex;align-items:center;gap:12px}.banner-img{height:54px;max-width:280px;width:auto;object-fit:contain;display:block;border-radius:6px}.brand-text b{display:block;font-size:15px}.brand-text small{display:block;color:#8290a3;margin-top:2px}.nav-link{color:#174a80;text-decoration:none;font-weight:700;white-space:nowrap}.container{max-width:1050px;margin:34px auto;padding:0 20px}.hero{background:linear-gradient(120deg,#102b50,#174a80);color:#fff;border-radius:18px;padding:30px 36px;display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.hero h1{font-size:30px;margin:7px 0}.hero p{color:#d5e1ef;margin:0}.hero-art{font-size:68px;color:#ffad50;opacity:.9}.eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:800;color:#ed9138}.layout{display:grid;gap:18px}.panel{background:#fff;border:1px solid #e8ecf2;border-radius:15px;padding:23px;margin-bottom:18px;box-shadow:0 5px 20px #1b35500a}.section-head{display:flex;gap:13px;align-items:center;margin-bottom:20px}.step{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#fff1e4;color:#bd641a;font-weight:800}.h2,h2{font-size:18px;margin:0 0 5px}.section-head p,.panel-title p,.page-title p{margin:0;color:#8290a3}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}label{display:block;font-weight:650;color:#35445a;margin-bottom:15px}input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:7px;padding:11px 12px;border:1px solid #dce3ec;border-radius:8px;background:#fff;color:#24344b;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:#4c83bd;box-shadow:0 0 0 3px #4c83bd18}input[type=file]{padding:9px}.muted{color:#8491a3;font-size:12px}.file-info{padding:10px 12px;background:#f6f8fb;border-radius:8px;color:#65758b;margin:-5px 0 13px}.check-row{display:flex;align-items:center;gap:9px}.check-row input{width:16px;height:16px}.estimate{padding:17px;background:#f5f8fc;border:1px solid #e7edf5;border-radius:12px;margin-bottom:18px}.estimate>div{display:flex;justify-content:space-between;align-items:center}.estimate strong{font-size:27px;color:#123e6c}.estimate small{display:block;color:#728198;margin-top:8px}.estimate p{margin-bottom:0}.upi-box{background:#fff8ee;border:1px solid #f5dfc2;padding:12px;border-radius:9px;margin-bottom:14px}.upi-box p{margin:7px 0}.primary-btn{border:0;background:#e9822c;color:white;font-weight:750;border-radius:9px;padding:13px 18px;width:100%;font-size:15px;cursor:pointer}.primary-btn span{float:right}.tiny{font-size:11px;line-height:1.5}.success{padding:13px;background:#eaf8ef;color:#216b3b;border-radius:9px;margin-top:14px}.hidden{display:none!important}footer{text-align:center;padding:24px;color:#94a0af;font-size:12px}.admin-wrap{display:flex;min-height:calc(100vh - 120px)}.sidebar{width:225px;background:#102b50;color:white;padding:27px 15px;flex-shrink:0}.side-label{font-size:10px;letter-spacing:1.5px;color:#91a8c2;margin:0 12px 15px}.side-btn{width:100%;border:0;background:transparent;color:#d6e0ed;text-align:left;padding:12px;border-radius:8px;margin-bottom:5px;font:inherit;cursor:pointer}.side-btn.active,.side-btn:hover{background:#24466c;color:#fff}.count{float:right;background:#e9822c;border-radius:20px;padding:2px 7px;font-size:11px}.side-note{border-top:1px solid #34516f;margin-top:35px;padding:18px 10px;color:#fff;font-weight:700}.side-note small{color:#9fb1c6;font-weight:400}.admin-main{flex:1;max-width:1250px;padding:32px 35px}.page-title{display:flex;align-items:end;justify-content:space-between;margin-bottom:22px}.page-title h1{font-size:29px;margin:5px 0}.date-pill{background:#fff;border:1px solid #e4e9f0;border-radius:30px;padding:9px 14px;color:#64758a}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat{background:white;border:1px solid #e8ecf2;border-radius:13px;padding:18px}.stat span,.stat small{display:block;color:#8290a3}.stat b{display:block;font-size:25px;margin:9px 0;color:#173e68}.stat small{font-size:11px}.panel-title,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.outline-btn{border:1px solid #d7e0eb;background:white;color:#1d4d7b;padding:9px 12px;border-radius:8px;cursor:pointer;font-weight:700}.toolbar input{max-width:330px;margin:0}.toolbar select{max-width:180px;margin:0}table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:#78879a;background:#f7f9fc;font-weight:700}td,th{padding:12px 10px;border-bottom:1px solid #edf0f4}td{color:#35445a}.table-wrap{overflow:auto}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf3fa;color:#315d87;font-size:11px}.pill.done{background:#e9f7ee;color:#287446}.pill.new{background:#fff3e6;color:#a85b17}.action-link{border:0;background:none;color:#1c65a0;font-weight:700;cursor:pointer;padding:3px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail-item{background:#f7f9fc;padding:10px;border-radius:8px}.detail-item small{display:block;color:#8491a3;margin-bottom:4px}.detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.detail-actions button{border:0;background:#174a80;color:white;padding:10px 13px;border-radius:8px;cursor:pointer}.detail-actions button.secondary{background:#eaf0f7;color:#244c75}@media(max-width:760px){.field-grid,.detail-grid{grid-template-columns:1fr}.admin-wrap{display:block}.sidebar{width:100%;display:flex;gap:5px;overflow:auto;padding:10px}.side-label,.side-note{display:none}.side-btn{white-space:nowrap;width:auto}.admin-main{padding:22px 14px}.stats{grid-template-columns:1fr 1fr}.hero{padding:23px}.hero-art{display:none}.topbar{padding:0 16px}.banner-img{height:40px;max-width:190px}.brand-text small{display:none}}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RRS FlexoraHub | Customer Print Portal</title>
+<style>
+  :root {
+    --primary: rgb(3, 64, 171);
+    --primary-hover: rgb(2, 50, 136);
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --border: #d8e1ee;
+    --text: #1f2937;
+    --muted: #64748b;
+    --summary-bg: #eef4ff;
+    --summary-border: #bfd4fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 16px 40px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Inter, Arial, sans-serif;
+    font-size: 14px;
+  }
+  .shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(3, 64, 171, 0.05);
+  }
+  .banner-wrap {
+    padding: 16px 20px 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+  }
+  .banner-img {
+    max-width: 100%;
+    height: auto;
+    max-height: 135px;
+    object-fit: contain;
+    display: block;
+  }
+  .tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    border-bottom: 1px solid #e5eaf2;
+    background: #fff;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .tab-list {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .tab-item {
+    padding: 14px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #475569;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    background: none;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    font-family: inherit;
+  }
+  .tab-item.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+  .tab-link {
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    text-decoration: none;
+  }
+  .tab-link:hover { text-decoration: underline; }
+
+  .card-body {
+    padding: 26px 32px 34px;
+  }
+  .section-title {
+    text-align: center;
+    color: var(--primary);
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #edf2f7;
+    letter-spacing: 0.2px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px 24px;
+    margin-bottom: 22px;
+  }
+  .field label.lbl {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 8px;
+  }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field input[type="tel"],
+  .field input[type="file"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #1e293b;
+    font: inherit;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input[type="file"] {
+    padding: 8px 10px;
+    background: #f8fafc;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(3, 64, 171, 0.12);
+  }
+  .file-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  /* Toggle Button Groups */
+  .toggle-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .toggle-btn {
+    padding: 11px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .toggle-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .toggle-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(3, 64, 171, 0.22);
+  }
+
+  .upi-box {
+    margin-top: 10px;
+    background: #f0f6ff;
+    border: 1px solid #c7dbff;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+  .upi-box b { color: var(--primary); }
+  .upi-box input {
+    margin-top: 8px;
+  }
+
+  /* Bottom Bar matching reference */
+  .bottom-bar {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr 0.95fr;
+    gap: 20px;
+    align-items: center;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #edf2f7;
+  }
+  .summary-box {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: var(--summary-bg);
+    border: 1px solid var(--summary-border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: center;
+  }
+  .summary-item span {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #3b5998;
+    margin-bottom: 4px;
+  }
+  .summary-item strong {
+    display: block;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .pay-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 14px;
+    background: #fff;
+  }
+  .pay-box label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 6px;
+  }
+  .pay-box select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+    background: #fff;
+    outline: none;
+  }
+  .submit-btn {
+    width: 100%;
+    height: 100%;
+    min-height: 62px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(3, 64, 171, 0.25);
+    transition: background 0.15s, transform 0.1s;
+    padding: 14px 18px;
+  }
+  .submit-btn:hover { background: var(--primary-hover); }
+  .submit-btn:active { transform: scale(0.99); }
+
+  .success {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #eaf8ef;
+    border: 1px solid #b8e6c7;
+    color: #166534;
+    font-size: 13px;
+  }
+  .hidden { display: none !important; }
+  footer {
+    text-align: center;
+    padding: 18px 16px 0;
+    color: #94a3b8;
+    font-size: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .bottom-bar { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .grid-3 { grid-template-columns: 1fr; }
+    .card-body { padding: 20px 16px 24px; }
+    .summary-box { grid-template-columns: 1fr 1fr; }
+    .tabs { padding: 0 12px; }
+  }
+</style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <img src="Flexora HUB Banner.png" alt="Flexora HUB Banner" class="banner-img">
-    <div class="brand-text"><b>RRS Print Desk</b><small>Customer print order portal</small></div>
+
+<div class="shell">
+  <div class="banner-wrap">
+    <img src="Flexora HUB Banner.png" alt="RRS FlexoraHub Banner" class="banner-img">
   </div>
-  <a class="nav-link" href="admin.html">Admin panel ↗</a>
-</header>
-<main class="container">
-  <section class="hero"><div><span class="eyebrow">PRINT MADE SIMPLE</span><h1>Place your print order.</h1><p>Upload your document, choose print settings and review the estimate before submitting.</p></div><div class="hero-art">▤</div></section>
-  <form id="orderForm" class="layout">
-    <section class="panel">
-      <div class="section-head"><span class="step">01</span><div><h2>Your details</h2><p>Select your name from suggestions or enter as a new customer.</p></div></div>
-      <div class="field-grid">
-        <label>Customer name
-          <input id="customerName" list="customerSuggestions" autocomplete="off" required placeholder="Type or select your name">
-          <datalist id="customerSuggestions"></datalist>
-        </label>
-        <label>Mobile number
-          <input id="mobile" required inputmode="tel" placeholder="10-digit mobile number">
-        </label>
+
+  <div class="tabs">
+    <div class="tab-list">
+      <button type="button" class="tab-item active">Printer Job Portal</button>
+    </div>
+    <a class="tab-link" href="admin.html">Admin Panel ↗</a>
+  </div>
+
+  <form id="orderForm" class="card-body">
+    <h1 class="section-title">Printer Job Entry</h1>
+
+    <!-- Row 1 -->
+    <div class="grid-3">
+      <div class="field">
+        <label class="lbl" for="customerName">Name of the Customer</label>
+        <input id="customerName" type="text" list="customerSuggestions" autocomplete="off" required placeholder="Enter Customer Name">
+        <datalist id="customerSuggestions"></datalist>
       </div>
-      <label>Upload file <span class="muted">(PDF recommended)</span><input id="file" type="file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.ppt,.pptx"></label>
-      <div id="fileInfo" class="file-info">No file selected yet.</div>
-    </section>
-    <section class="panel">
-      <div class="section-head"><span class="step">02</span><div><h2>Print specifications</h2><p>Choose how you want the document printed.</p></div></div>
-      <div class="field-grid">
-        <label>Print type<select id="printType"><option value="bw">Black & white</option><option value="color">Colour</option></select></label>
-        <label>Print sides<select id="sides"><option value="single">Single-sided</option><option value="double">Front & back (double-sided)</option></select></label>
-        <label>Paper size<select id="paper"><option value="A4">A4</option><option value="A3">A3</option><option value="A5">A5</option></select></label>
-        <label>Paper quality<select id="quality"><option value="normal">Standard</option><option value="premium">Premium</option></select></label>
-        <label>Number of pages<input id="pages" type="number" min="1" value="1" required></label>
-        <label>Number of copies<input id="copies" type="number" min="1" value="1" required></label>
+
+      <div class="field">
+        <label class="lbl" for="mobile">Mobile Number</label>
+        <input id="mobile" type="tel" required inputmode="tel" placeholder="10-digit Mobile Number">
       </div>
-      <label class="check-row"><input id="spiral" type="checkbox"> I need spiral binding</label>
-      <label>Special instructions <textarea id="notes" rows="3" placeholder="Any additional print instructions (optional)"></textarea></label>
-    </section>
-    <section class="panel">
-      <div class="section-head"><span class="step">03</span><div><h2>Estimate & payment</h2><p>Review the estimated amount and select a payment method.</p></div></div>
-      <div class="estimate"><div><span>Estimated total</span><strong id="total">₹ 2.00</strong></div><small id="rateSummary">B&W · Single-sided · A4 · Standard</small><p class="muted">Final amount may be confirmed by the admin after checking your file.</p></div>
-      <div class="field-grid">
-        <label>Payment method<select id="payment"><option value="Cash">Cash</option><option value="GPay">GPay / UPI</option></select></label>
-        <div id="upiBox" class="upi-box hidden"><b>Pay using UPI</b><p>UPI ID: <strong id="upiId">your-upi-id@bank</strong></p><small>Replace this demo UPI ID in script with your shop's UPI ID.</small><label>Payment reference / UTR<input id="utr" placeholder="Enter UTR after payment"></label></div>
+
+      <div class="field">
+        <label class="lbl" for="pages">Number of Pages</label>
+        <input id="pages" type="number" min="1" value="1" required placeholder="e.g. 10">
       </div>
-      <button class="primary-btn" type="submit">Submit print order <span>→</span></button>
-      <p class="tiny muted">Demo frontend: order & customer details are saved in this browser only.</p>
-      <div id="success" class="success hidden"></div>
-    </section>
+    </div>
+
+    <!-- Row 2: Toggle Buttons matching reference -->
+    <div class="grid-3">
+      <div class="field">
+        <label class="lbl">Print Color</label>
+        <div class="toggle-group" data-target="printType">
+          <button type="button" class="toggle-btn active" data-value="bw">Black &amp; White</button>
+          <button type="button" class="toggle-btn" data-value="color">Color</button>
+        </div>
+        <input type="hidden" id="printType" value="bw">
+      </div>
+
+      <div class="field">
+        <label class="lbl">Print Side</label>
+        <div class="toggle-group" data-target="sides">
+          <button type="button" class="toggle-btn active" data-value="single">Single Side</button>
+          <button type="button" class="toggle-btn" data-value="double">Front &amp; Back</button>
+        </div>
+        <input type="hidden" id="sides" value="single">
+      </div>
+
+      <div class="field">
+        <label class="lbl">Binding / Spiral</label>
+        <div class="toggle-group" data-target="spiralVal">
+          <button type="button" class="toggle-btn active" data-value="no">Without Spiral</button>
+          <button type="button" class="toggle-btn" data-value="yes">With Spiral</button>
+        </div>
+        <input type="hidden" id="spiralVal" value="no">
+      </div>
+    </div>
+
+    <!-- Row 3 -->
+    <div class="grid-3">
+      <div class="field">
+        <label class="lbl" for="file">Upload File <span style="font-weight:400;color:#64748b">(PDF recommended)</span></label>
+        <input id="file" type="file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.ppt,.pptx">
+        <div id="fileInfo" class="file-meta">No file selected yet.</div>
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="copies">Number of Copies</label>
+        <input id="copies" type="number" min="1" value="1" required placeholder="1">
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="paper">Paper Size &amp; Quality</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="paper">
+            <option value="A4">A4</option>
+            <option value="A3">A3</option>
+            <option value="A5">A5</option>
+          </select>
+          <select id="quality">
+            <option value="normal">Standard</option>
+            <option value="premium">Premium</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional instructions -->
+    <div class="field" style="margin-bottom:8px;">
+      <label class="lbl" for="notes">Special Instructions <span style="font-weight:400;color:#64748b">(Optional)</span></label>
+      <input id="notes" type="text" placeholder="Any additional print instructions...">
+    </div>
+
+    <!-- UPI Box (shown when GPay selected) -->
+    <div id="upiBox" class="upi-box hidden">
+      <b>Pay using UPI</b> — UPI ID: <strong id="upiId">your-upi-id@bank</strong>
+      <div class="field" style="margin:0;">
+        <input id="utr" type="text" placeholder="Enter Payment Reference / UTR after payment">
+      </div>
+    </div>
+
+    <!-- Bottom Summary Bar matching reference -->
+    <div class="bottom-bar">
+      <div class="summary-box">
+        <div class="summary-item">
+          <span>Paper QTY</span>
+          <strong id="sumQty">1</strong>
+        </div>
+        <div class="summary-item">
+          <span>Amt / Page</span>
+          <strong id="sumRate">₹2</strong>
+        </div>
+        <div class="summary-item">
+          <span>Print Amount</span>
+          <strong id="sumPrint">₹2</strong>
+        </div>
+        <div class="summary-item">
+          <span>Grand Total</span>
+          <strong id="total">₹2</strong>
+        </div>
+      </div>
+
+      <div class="pay-box">
+        <label for="payment">Payment Method</label>
+        <select id="payment">
+          <option value="Cash">Cash</option>
+          <option value="GPay">GPay / UPI</option>
+        </select>
+      </div>
+
+      <button type="submit" class="submit-btn">Submit Print Order</button>
+    </div>
+
+    <div id="success" class="success hidden"></div>
   </form>
-</main><footer>RRS Print Desk · Reliable • Flexible • Innovative</footer>
+</div>
+
+<footer>RRS FlexoraHub · Print • Design • Tech • Solutions</footer>
+
 <script>
 const STORE_KEY = "rrs_printdesk_orders_v1";
 const CUST_KEY = "rrs_printdesk_customers_v1";
@@ -86,7 +472,6 @@ function upsertCustomer(name, mobile) {
   const cleanName = String(name || "").trim();
   const cleanMobile = String(mobile || "").trim();
   if (!cleanName) return;
-
   const list = getCustomers();
   const idx = list.findIndex(
     c => c.name.toLowerCase() === cleanName.toLowerCase() || (cleanMobile && c.mobile === cleanMobile)
@@ -105,17 +490,9 @@ function upsertCustomer(name, mobile) {
   }
   saveCustomers(list);
 }
-function removeCustomer(id) {
-  const list = getCustomers().filter(c => c.id !== id);
-  saveCustomers(list);
-}
-function money(n) {
-  return "₹" + Number(n || 0).toFixed(2);
-}
-function estimate(o) {
-  const sheets = o.sides === "double" ? Math.ceil(o.pages / 2) : o.pages;
-  let rate = PRICES[o.printType][o.sides] * PRICES.paper[o.paper] * PRICES.quality[o.quality];
-  return sheets * o.copies * rate + (o.spiral ? PRICES.spiral * o.copies : 0);
+function fmtShort(n) {
+  const v = Number(n || 0);
+  return "₹" + (Number.isInteger(v) ? v : v.toFixed(2));
 }
 function escapeHtml(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -126,13 +503,27 @@ function escapeHtml(s) {
 const $ = id => document.getElementById(id);
 let selectedFile = null;
 
+// Toggle button group logic
+document.querySelectorAll(".toggle-group").forEach(group => {
+  const targetId = group.dataset.target;
+  const buttons = group.querySelectorAll(".toggle-btn");
+  buttons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      buttons.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      $(targetId).value = btn.dataset.value;
+      updateEstimate();
+    });
+  });
+});
+
+// Customer autocomplete
 function loadCustomerSuggestions() {
   const list = getCustomers();
-  const dl = $("customerSuggestions");
-  if (!dl) return;
-  dl.innerHTML = list.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.mobile)}</option>`).join("");
+  $("customerSuggestions").innerHTML = list
+    .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.mobile)}</option>`)
+    .join("");
 }
-
 $("customerName").addEventListener("input", () => {
   const val = $("customerName").value.trim().toLowerCase();
   const match = getCustomers().find(c => c.name.toLowerCase() === val);
@@ -141,6 +532,7 @@ $("customerName").addEventListener("input", () => {
   }
 });
 
+// File upload preview
 $("file").addEventListener("change", e => {
   selectedFile = e.target.files[0] || null;
   $("fileInfo").textContent = selectedFile
@@ -156,17 +548,26 @@ function currentOrder() {
     quality: $("quality").value,
     pages: Math.max(1, +$("pages").value || 1),
     copies: Math.max(1, +$("copies").value || 1),
-    spiral: $("spiral").checked
+    spiral: $("spiralVal").value === "yes"
   };
 }
 
 function updateEstimate() {
   const o = currentOrder();
-  $("total").textContent = money(estimate(o));
-  $("rateSummary").textContent = `${o.printType === "bw" ? "Black & white" : "Colour"} · ${o.sides === "single" ? "Single-sided" : "Double-sided"} · ${o.paper} · ${o.quality === "normal" ? "Standard" : "Premium"}${o.spiral ? " · Spiral binding" : ""}`;
+  const sheetsPerCopy = o.sides === "double" ? Math.ceil(o.pages / 2) : o.pages;
+  const totalSheets = sheetsPerCopy * o.copies;
+  const ratePerSheet = PRICES[o.printType][o.sides] * PRICES.paper[o.paper] * PRICES.quality[o.quality];
+  const printAmount = totalSheets * ratePerSheet;
+  const grandTotal = printAmount + (o.spiral ? PRICES.spiral * o.copies : 0);
+
+  $("sumQty").textContent = totalSheets;
+  $("sumRate").textContent = fmtShort(ratePerSheet);
+  $("sumPrint").textContent = fmtShort(printAmount);
+  $("total").textContent = fmtShort(grandTotal);
+  return grandTotal;
 }
 
-["printType", "sides", "paper", "quality", "pages", "copies", "spiral"].forEach(id =>
+["paper", "quality", "pages", "copies"].forEach(id =>
   $(id).addEventListener("input", updateEstimate)
 );
 $("payment").addEventListener("change", () => {
@@ -179,16 +580,20 @@ updateEstimate();
 
 $("orderForm").addEventListener("submit", e => {
   e.preventDefault();
-  if (!selectedFile) { alert("Please select a file."); return; }
+  if (!selectedFile) { alert("Please select a file to upload."); return; }
   const name = $("customerName").value.trim();
   const mobile = $("mobile").value.trim();
-  if (!/^[0-9+\-\s]{10,15}$/.test(mobile)) { alert("Please enter a valid mobile number."); return; }
+  if (!/^[0-9+\-\s]{10,15}$/.test(mobile)) {
+    alert("Please enter a valid mobile number.");
+    return;
+  }
 
   const existed = getCustomers().some(c => c.name.toLowerCase() === name.toLowerCase() || c.mobile === mobile);
   upsertCustomer(name, mobile);
   loadCustomerSuggestions();
 
   const o = currentOrder();
+  const amount = updateEstimate();
   const order = {
     id: "PR" + Date.now().toString().slice(-8),
     createdAt: new Date().toISOString(),
@@ -196,12 +601,12 @@ $("orderForm").addEventListener("submit", e => {
     mobile,
     fileName: selectedFile.name,
     fileSize: selectedFile.size,
-    fileNote: "File selected in customer browser. Actual file transfer will be connected in backend.",
+    fileNote: "File selected in customer browser. Actual file transfer will be connected in Google Sheets/Drive backend.",
     ...o,
     notes: $("notes").value.trim(),
     payment: $("payment").value,
     utr: $("utr").value.trim(),
-    amount: estimate(o),
+    amount,
     status: "New",
     paymentStatus: "Pending",
     receivedAmount: 0
@@ -212,7 +617,8 @@ $("orderForm").addEventListener("submit", e => {
   saveOrders(list);
 
   $("success").classList.remove("hidden");
-  $("success").innerHTML = `Order <b>${escapeHtml(order.id)}</b> submitted! Estimated amount: <b>${money(order.amount)}</b>.${!existed ? " <br><small>New customer added to our records.</small>" : ""}`;
+  $("success").innerHTML = `Order <b>${escapeHtml(order.id)}</b> submitted! Grand Total: <b>${fmtShort(order.amount)}</b>.${!existed ? " <br><small>New customer saved to records — your name will appear in suggestions next time!</small>" : ""}`;
 });
 </script>
-</body></html>
+</body>
+</html>
