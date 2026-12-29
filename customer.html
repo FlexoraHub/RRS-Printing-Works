@@ -56,44 +56,34 @@
     padding: 0 24px;
     border-bottom: 1px solid #e5eaf2;
     background: #fff;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
   }
   .tab-list {
     display: flex;
     gap: 6px;
     align-items: center;
+    overflow-x: auto;
   }
   .tab-item {
     padding: 14px 18px;
     font-weight: 700;
     font-size: 14px;
     color: #475569;
-    text-decoration: none;
+    border: 0;
     border-bottom: 3px solid transparent;
     cursor: pointer;
     background: none;
-    border-top: 0;
-    border-left: 0;
-    border-right: 0;
     font-family: inherit;
+    white-space: nowrap;
   }
+  .tab-item:hover { color: var(--primary); }
   .tab-item.active {
     color: var(--primary);
     border-bottom-color: var(--primary);
   }
-  .tab-link {
-    padding: 10px 14px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--primary);
-    text-decoration: none;
-  }
-  .tab-link:hover { text-decoration: underline; }
 
-  .card-body {
-    padding: 26px 32px 34px;
-  }
+  .card-body { padding: 26px 32px 34px; }
   .section-title {
     text-align: center;
     color: var(--primary);
@@ -111,6 +101,12 @@
     gap: 20px 24px;
     margin-bottom: 22px;
   }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 24px;
+    margin-bottom: 22px;
+  }
   .field label.lbl {
     display: block;
     font-size: 13px;
@@ -122,8 +118,7 @@
   .field input[type="number"],
   .field input[type="tel"],
   .field input[type="file"],
-  .field select,
-  .field textarea {
+  .field select {
     width: 100%;
     padding: 11px 14px;
     border: 1px solid #cbd5e1;
@@ -134,23 +129,29 @@
     outline: none;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
+  .field input[readonly] {
+    background: #f1f5f9;
+    color: var(--primary);
+    font-weight: 800;
+    cursor: not-allowed;
+    border-color: #cbd5e1;
+  }
   .field input[type="file"] {
     padding: 8px 10px;
     background: #f8fafc;
   }
-  .field input:focus,
-  .field select:focus,
-  .field textarea:focus {
+  .field input:focus:not([readonly]),
+  .field select:focus {
     border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(3, 64, 171, 0.12);
   }
   .file-meta {
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--muted);
-    margin-top: 5px;
+    margin-top: 6px;
+    line-height: 1.45;
   }
 
-  /* Toggle Button Groups */
   .toggle-group {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -180,78 +181,14 @@
     box-shadow: 0 2px 8px rgba(3, 64, 171, 0.22);
   }
 
-  .upi-box {
+  .submit-row {
+    display: flex;
+    justify-content: flex-end;
     margin-top: 10px;
-    background: #f0f6ff;
-    border: 1px solid #c7dbff;
-    border-radius: 8px;
-    padding: 12px 14px;
-    font-size: 12px;
-  }
-  .upi-box b { color: var(--primary); }
-  .upi-box input {
-    margin-top: 8px;
-  }
-
-  /* Bottom Bar matching reference */
-  .bottom-bar {
-    display: grid;
-    grid-template-columns: 1.55fr 1fr 0.95fr;
-    gap: 20px;
-    align-items: center;
-    margin-top: 28px;
-    padding-top: 22px;
+    padding-top: 20px;
     border-top: 1px solid #edf2f7;
   }
-  .summary-box {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    background: var(--summary-bg);
-    border: 1px solid var(--summary-border);
-    border-radius: 12px;
-    padding: 14px 18px;
-    text-align: center;
-  }
-  .summary-item span {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: #3b5998;
-    margin-bottom: 4px;
-  }
-  .summary-item strong {
-    display: block;
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--primary);
-  }
-  .pay-box {
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    padding: 10px 14px;
-    background: #fff;
-  }
-  .pay-box label {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    color: #475569;
-    margin-bottom: 6px;
-  }
-  .pay-box select {
-    width: 100%;
-    padding: 9px 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    font: inherit;
-    background: #fff;
-    outline: none;
-  }
   .submit-btn {
-    width: 100%;
-    height: 100%;
-    min-height: 62px;
     border: 0;
     border-radius: 10px;
     background: var(--primary);
@@ -262,10 +199,72 @@
     cursor: pointer;
     box-shadow: 0 4px 14px rgba(3, 64, 171, 0.25);
     transition: background 0.15s, transform 0.1s;
-    padding: 14px 18px;
+    padding: 14px 32px;
+    min-width: 240px;
   }
   .submit-btn:hover { background: var(--primary-hover); }
   .submit-btn:active { transform: scale(0.99); }
+
+  /* Master Orders Payment Panel */
+  .master-card {
+    background: var(--summary-bg);
+    border: 1px solid var(--summary-border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 18px 0 22px;
+  }
+  .master-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .master-item {
+    background: #fff;
+    border: 1px solid #dbe7fb;
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .master-item span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .master-item strong {
+    display: block;
+    font-size: 18px;
+    color: var(--primary);
+    font-weight: 800;
+  }
+  .upi-box {
+    margin-top: 12px;
+    background: #fff;
+    border: 1px solid #bfd4fa;
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .upi-pay-btn {
+    border: 0;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 11px 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 3px 10px rgba(3, 64, 171, 0.2);
+  }
+  .upi-pay-btn:hover { background: var(--primary-hover); }
 
   .success {
     margin-top: 18px;
@@ -274,6 +273,15 @@
     background: #eaf8ef;
     border: 1px solid #b8e6c7;
     color: #166534;
+    font-size: 13px;
+  }
+  .empty-note {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    color: var(--muted);
     font-size: 13px;
   }
   .hidden { display: none !important; }
@@ -285,13 +293,12 @@
   }
 
   @media (max-width: 900px) {
-    .grid-3 { grid-template-columns: 1fr 1fr; }
-    .bottom-bar { grid-template-columns: 1fr; }
+    .grid-3, .master-details { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 600px) {
-    .grid-3 { grid-template-columns: 1fr; }
+    .grid-3, .grid-2, .master-details { grid-template-columns: 1fr; }
     .card-body { padding: 20px 16px 24px; }
-    .summary-box { grid-template-columns: 1fr 1fr; }
+    .submit-btn { width: 100%; }
     .tabs { padding: 0 12px; }
   }
 </style>
@@ -306,15 +313,16 @@
 
   <div class="tabs">
     <div class="tab-list">
-      <button type="button" class="tab-item active">Printer Job Portal</button>
+      <button type="button" class="tab-item active" data-tab="portalTab">Printer Job Portal</button>
+      <button type="button" class="tab-item" data-tab="masterTab">Master Orders</button>
     </div>
-    
   </div>
 
-  <form id="orderForm" class="card-body">
+  <!-- TAB 1: PRINTER JOB PORTAL (Upload Only, Locked Page Count, No Amount Shown) -->
+  <form id="orderForm" class="card-body tab-view">
     <h1 class="section-title">Printer Job Entry</h1>
 
-    <!-- Row 1 -->
+    <!-- Row 1: Exact requested sequence -->
     <div class="grid-3">
       <div class="field">
         <label class="lbl" for="customerName">Name of the Customer</label>
@@ -328,13 +336,19 @@
       </div>
 
       <div class="field">
-        <label class="lbl" for="pages">Number of Pages</label>
-        <input id="pages" type="number" min="1" value="1" required placeholder="e.g. 10">
+        <label class="lbl" for="file">Upload Document <span style="font-weight:400;color:#64748b">(PDF, Images, Docs)</span></label>
+        <input id="file" type="file" required multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt">
+        <div id="fileInfo" class="file-meta">No file selected yet.</div>
       </div>
     </div>
 
-    <!-- Row 2: Toggle Buttons matching reference -->
+    <!-- Row 2: Locked Total Pages + Print Color + Print Side -->
     <div class="grid-3">
+      <div class="field">
+        <label class="lbl" for="pages">Total Number of Pages</label>
+        <input id="pages" type="number" value="0" readonly tabindex="-1" title="Auto-calculated from uploaded file(s)">
+      </div>
+
       <div class="field">
         <label class="lbl">Print Color</label>
         <div class="toggle-group" data-target="printType">
@@ -352,7 +366,10 @@
         </div>
         <input type="hidden" id="sides" value="single">
       </div>
+    </div>
 
+    <!-- Row 3: Binding / Spiral + Copies -->
+    <div class="grid-2">
       <div class="field">
         <label class="lbl">Binding / Spiral</label>
         <div class="toggle-group" data-target="spiralVal">
@@ -361,91 +378,76 @@
         </div>
         <input type="hidden" id="spiralVal" value="no">
       </div>
-    </div>
-
-    <!-- Row 3 -->
-    <div class="grid-3">
-      <div class="field">
-        <label class="lbl" for="file">Upload Files <span style="font-weight:400;color:#64748b">(PDF, Images, Docs - multiple allowed)</span></label>
-        <input id="file" type="file" required multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt">
-        <div id="fileInfo" class="file-meta">No file selected yet.</div>
-      </div>
 
       <div class="field">
         <label class="lbl" for="copies">Number of Copies</label>
         <input id="copies" type="number" min="1" value="1" required placeholder="1">
       </div>
-
-      <div class="field">
-        <label class="lbl" for="paper">Paper Size &amp; Quality</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <select id="paper">
-            <option value="A4">A4</option>
-            <option value="A3">A3</option>
-            <option value="A5">A5</option>
-          </select>
-          <select id="quality">
-            <option value="normal">Standard</option>
-            <option value="premium">Premium</option>
-          </select>
-        </div>
-      </div>
     </div>
 
-    <!-- Optional instructions -->
-    <div class="field" style="margin-bottom:8px;">
-      <label class="lbl" for="notes">Special Instructions <span style="font-weight:400;color:#64748b">(Optional)</span></label>
-      <input id="notes" type="text" placeholder="Any additional print instructions...">
-    </div>
-
-    <!-- UPI Box (shown when GPay selected) -->
-    <div id="upiBox" class="upi-box hidden">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-        <div>
-          <b>Pay Using GPay UPI ID</b> — UPI ID: <strong id="upiId">9342451882@nyes</strong>
-          <div style="color:#475569;font-size:11.5px;margin-top:2px;">Amount to pay: <strong id="upiAmount" style="color:rgb(3,64,171);">₹2</strong></div>
-        </div>
-        <a id="upiPayBtn" href="#" class="submit-btn" style="width:auto;min-height:auto;padding:10px 18px;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
-          Pay Using UPI ↗
-        </a>
-      </div>
-
-    </div>
-
-    <!-- Bottom Summary Bar matching reference -->
-    <div class="bottom-bar">
-      <div class="summary-box">
-        <div class="summary-item">
-          <span>Paper QTY</span>
-          <strong id="sumQty">1</strong>
-        </div>
-        <div class="summary-item">
-          <span>Amt / Page</span>
-          <strong id="sumRate">₹2</strong>
-        </div>
-        <div class="summary-item">
-          <span>Print Amount</span>
-          <strong id="sumPrint">₹2</strong>
-        </div>
-        <div class="summary-item">
-          <span>Grand Total</span>
-          <strong id="total">₹2</strong>
-        </div>
-      </div>
-
-      <div class="pay-box">
-        <label for="payment">Payment Method</label>
-        <select id="payment">
-          <option value="Cash">Cash</option>
-          <option value="GPay">Pay Using GPay UPI ID</option>
-        </select>
-      </div>
-
+    <div class="submit-row">
       <button type="submit" class="submit-btn">Submit Print Order</button>
     </div>
 
     <div id="success" class="success hidden"></div>
   </form>
+
+  <!-- TAB 2: MASTER ORDERS (Select Name -> View Amount -> Pay Directly via Any UPI App) -->
+  <section id="masterTab" class="card-body tab-view hidden">
+    <h1 class="section-title">Master Orders Payment</h1>
+
+    <div class="grid-2">
+      <div class="field">
+        <label class="lbl" for="masterCustomerSelect">Select Customer Name</label>
+        <select id="masterCustomerSelect">
+          <option value="">-- Select Your Name --</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="masterPaymentMode">Payment Mode</label>
+        <select id="masterPaymentMode">
+          <option value="GPay">Pay Using GPay / Any UPI App</option>
+          <option value="Cash">Cash</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="masterEmpty" class="empty-note">
+      Select your name from the dropdown above to view your order amount and complete payment.
+    </div>
+
+    <div id="masterPanel" class="master-card hidden">
+      <div class="master-details">
+        <div class="master-item">
+          <span>Order / File</span>
+          <strong id="mOrderTitle" style="font-size:15px;color:#1e293b;">-</strong>
+        </div>
+        <div class="master-item">
+          <span>Quantity / Pages</span>
+          <strong id="mOrderQty">0</strong>
+        </div>
+        <div class="master-item">
+          <span>Amount to Pay</span>
+          <strong id="mOrderAmount">₹0</strong>
+        </div>
+      </div>
+
+      <div id="masterUpiBox" class="upi-box">
+        <div>
+          <b>UPI ID:</b> <strong id="mUpiId">9342451882@nyes</strong> &nbsp;|&nbsp;
+          <span style="color:#475569;">Payee: <b>ROHITH RAGAV</b></span>
+        </div>
+        <a id="mUpiPayBtn" href="#" class="upi-pay-btn">Pay Using UPI ↗</a>
+      </div>
+
+      <div class="submit-row" style="border-top:0;padding-top:14px;">
+        <button type="button" id="masterConfirmBtn" class="submit-btn">Confirm Payment &amp; Submit</button>
+      </div>
+    </div>
+
+    <div id="masterSuccess" class="success hidden"></div>
+  </section>
 </div>
 
 <footer>RRS FlexoraHub · Print • Design • Tech • Solutions</footer>
@@ -453,15 +455,23 @@
 <script>
 const STORE_KEY = "rrs_printdesk_orders_v1";
 const CUST_KEY = "rrs_printdesk_customers_v1";
-const PRICES = {
-  bw: { single: 2, double: 3 },
-  color: { single: 10, double: 18 },
-  paper: { A4: 1, A3: 2, A5: 0.75 },
-  quality: { normal: 1, premium: 1.5 },
-  spiral: 40
-};
+const PRICES_KEY = "rrs_printdesk_prices_v1";
+const MASTER_KEY = "rrs_printdesk_master_orders_v1";
 const UPI_ID = "9342451882@nyes";
 
+const DEFAULT_PRICES = {
+  bw: { single: 2, double: 3 },
+  color: { single: 10, double: 18 },
+  spiral: 40
+};
+
+function getPrices() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PRICES_KEY) || "null");
+    if (saved && saved.bw && saved.color) return saved;
+  } catch (e) {}
+  return DEFAULT_PRICES;
+}
 function getOrders() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); }
   catch (e) { return []; }
@@ -475,6 +485,13 @@ function getCustomers() {
 }
 function saveCustomers(list) {
   localStorage.setItem(CUST_KEY, JSON.stringify(list));
+}
+function getMasterOrders() {
+  try { return JSON.parse(localStorage.getItem(MASTER_KEY) || "[]"); }
+  catch (e) { return []; }
+}
+function saveMasterOrders(list) {
+  localStorage.setItem(MASTER_KEY, JSON.stringify(list));
 }
 function upsertCustomer(name, mobile) {
   const cleanName = String(name || "").trim();
@@ -515,6 +532,18 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
 
+// Tab switching
+document.querySelectorAll(".tab-item").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll(".tab-item").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
+    $(target === "portalTab" ? "orderForm" : "masterTab").classList.remove("hidden");
+    if (target === "masterTab") loadMasterDropdown();
+  });
+});
+
 // Toggle button group logic
 document.querySelectorAll(".toggle-group").forEach(group => {
   const targetId = group.dataset.target;
@@ -524,7 +553,6 @@ document.querySelectorAll(".toggle-group").forEach(group => {
       buttons.forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       $(targetId).value = btn.dataset.value;
-      updateEstimate();
     });
   });
 });
@@ -544,10 +572,11 @@ $("customerName").addEventListener("input", () => {
   }
 });
 
-// Multi-file upload preview + automatic PDF & Image page count
+// Multi-file upload + automatic locked PDF & Image page count
 $("file").addEventListener("change", async e => {
   selectedFiles = Array.from(e.target.files || []);
   if (!selectedFiles.length) {
+    $("pages").value = 0;
     $("fileInfo").textContent = "No file selected yet.";
     return;
   }
@@ -572,7 +601,7 @@ $("file").addEventListener("change", async e => {
         summaryParts.push(`${file.name} (${pdf.numPages} pg)`);
       } catch (err) {
         totalPages += 1;
-        summaryParts.push(`${file.name} (count failed, set 1)`);
+        summaryParts.push(`${file.name} (1 pg)`);
       }
     } else if (isImg) {
       imgCount++;
@@ -584,71 +613,24 @@ $("file").addEventListener("change", async e => {
     }
   }
 
-  if (totalPages > 0) {
-    $("pages").value = totalPages;
-    updateEstimate();
-  }
+  $("pages").value = totalPages;
 
   const labels = [];
   if (pdfCount) labels.push(`${pdfCount} PDF`);
   if (imgCount) labels.push(`${imgCount} Image${imgCount > 1 ? "s" : ""}`);
   if (otherCount) labels.push(`${otherCount} File${otherCount > 1 ? "s" : ""}`);
 
-  $("fileInfo").innerHTML = `<b>${selectedFiles.length} file(s) selected</b> (${labels.join(", ")}) · Total: <b>${totalPages} page(s)</b>` +
+  $("fileInfo").innerHTML = `<b>${selectedFiles.length} file(s)</b> (${labels.join(", ")}) · Locked: <b>${totalPages} page(s)</b>` +
     (summaryParts.length ? `<br><span style="color:#64748b">${escapeHtml(summaryParts.slice(0, 3).join(", "))}${summaryParts.length > 3 ? " ..." : ""}</span>` : "");
 });
 
-function currentOrder() {
-  return {
-    printType: $("printType").value,
-    sides: $("sides").value,
-    paper: $("paper").value,
-    quality: $("quality").value,
-    pages: Math.max(1, +$("pages").value || 1),
-    copies: Math.max(1, +$("copies").value || 1),
-    spiral: $("spiralVal").value === "yes"
-  };
-}
-
-function updateEstimate() {
-  const o = currentOrder();
-  const sheetsPerCopy = o.sides === "double" ? Math.ceil(o.pages / 2) : o.pages;
-  const totalSheets = sheetsPerCopy * o.copies;
-  const ratePerSheet = PRICES[o.printType][o.sides] * PRICES.paper[o.paper] * PRICES.quality[o.quality];
-  const printAmount = totalSheets * ratePerSheet;
-  const grandTotal = printAmount + (o.spiral ? PRICES.spiral * o.copies : 0);
-
-  $("sumQty").textContent = totalSheets;
-  $("sumRate").textContent = fmtShort(ratePerSheet);
-  $("sumPrint").textContent = fmtShort(printAmount);
-  $("total").textContent = fmtShort(grandTotal);
-
-  const upiAmtEl = $("upiAmount");
-  const upiBtn = $("upiPayBtn");
-  if (upiAmtEl && upiBtn) {
-    const formattedAmt = Number(grandTotal).toFixed(2);
-    upiAmtEl.textContent = fmtShort(grandTotal);
-    const note = encodeURIComponent("RRS FlexoraHub Print Order");
-    const pn = encodeURIComponent("ROHITH RAGAV");
-    upiBtn.href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${pn}&am=${formattedAmt}&cu=INR&tn=${note}`;
-  }
-  return grandTotal;
-}
-
-["paper", "quality", "pages", "copies"].forEach(id =>
-  $(id).addEventListener("input", updateEstimate)
-);
-$("payment").addEventListener("change", () => {
-  $("upiBox").classList.toggle("hidden", $("payment").value !== "GPay");
-});
-
-$("upiId").textContent = UPI_ID;
-loadCustomerSuggestions();
-updateEstimate();
-
+// Submit Print Order (calculates amount silently using admin-configured prices for admin dashboard)
 $("orderForm").addEventListener("submit", e => {
   e.preventDefault();
-  if (!selectedFiles.length) { alert("Please select at least one file to upload."); return; }
+  if (!selectedFiles.length) {
+    alert("Please upload at least one document or image.");
+    return;
+  }
   const name = $("customerName").value.trim();
   const mobile = $("mobile").value.trim();
   if (!/^[0-9+\-\s]{10,15}$/.test(mobile)) {
@@ -656,12 +638,24 @@ $("orderForm").addEventListener("submit", e => {
     return;
   }
 
+  const pages = Math.max(1, +$("pages").value || 1);
+  const copies = Math.max(1, +$("copies").value || 1);
+  const printType = $("printType").value;
+  const sides = $("sides").value;
+  const spiral = $("spiralVal").value === "yes";
+
+  // Price calculation synced from Admin price config
+  // Spiral rule: 1 spiral per customer (not multiplied by copies)
+  const prices = getPrices();
+  const sheetsPerCopy = sides === "double" ? Math.ceil(pages / 2) : pages;
+  const ratePerSheet = Number(prices[printType][sides] || 0);
+  const spiralCost = spiral ? Number(prices.spiral || 0) : 0;
+  const amount = (sheetsPerCopy * copies * ratePerSheet) + spiralCost;
+
   const existed = getCustomers().some(c => c.name.toLowerCase() === name.toLowerCase() || c.mobile === mobile);
   upsertCustomer(name, mobile);
   loadCustomerSuggestions();
 
-  const o = currentOrder();
-  const amount = updateEstimate();
   const order = {
     id: "PR" + Date.now().toString().slice(-8),
     createdAt: new Date().toISOString(),
@@ -669,10 +663,16 @@ $("orderForm").addEventListener("submit", e => {
     mobile,
     fileName: selectedFiles.map(f => f.name).join(", "),
     fileSize: selectedFiles.reduce((s, f) => s + f.size, 0),
-    fileNote: `${selectedFiles.length} file(s) selected in customer browser. Actual file transfer will be connected in Google Sheets/Drive backend.`,
-    ...o,
-    notes: $("notes").value.trim(),
-    payment: $("payment").value,
+    fileNote: `${selectedFiles.length} file(s) uploaded by customer.`,
+    printType,
+    sides,
+    paper: "A4",
+    quality: "normal",
+    pages,
+    copies,
+    spiral,
+    notes: "",
+    payment: "Pending",
     utr: "",
     amount,
     status: "New",
@@ -685,8 +685,71 @@ $("orderForm").addEventListener("submit", e => {
   saveOrders(list);
 
   $("success").classList.remove("hidden");
-  $("success").innerHTML = `Order <b>${escapeHtml(order.id)}</b> submitted! Grand Total: <b>${fmtShort(order.amount)}</b>.${!existed ? " <br><small>New customer saved to records — your name will appear in suggestions next time!</small>" : ""}`;
+  $("success").innerHTML = `Print order <b>${escapeHtml(order.id)}</b> submitted successfully! (${pages} page(s) × ${copies} cop${copies > 1 ? "ies" : "y"}).${!existed ? " <br><small>New customer added to records.</small>" : ""}`;
 });
+
+// --- MASTER ORDERS TAB LOGIC ---
+function loadMasterDropdown() {
+  const list = getMasterOrders().filter(m => m.paymentStatus !== "Received");
+  const sel = $("masterCustomerSelect");
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">-- Select Your Name --</option>` +
+    list.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.customerName)} (${fmtShort(m.amount)})</option>`).join("");
+  if (list.some(m => m.id === prev)) sel.value = prev;
+  updateMasterPanel();
+}
+
+function updateMasterPanel() {
+  const id = $("masterCustomerSelect").value;
+  const mode = $("masterPaymentMode").value;
+  const order = getMasterOrders().find(m => m.id === id);
+
+  if (!order) {
+    $("masterPanel").classList.add("hidden");
+    $("masterEmpty").classList.remove("hidden");
+    return;
+  }
+
+  $("masterEmpty").classList.add("hidden");
+  $("masterPanel").classList.remove("hidden");
+  $("mOrderTitle").textContent = order.jobTitle || "Master Print Order";
+  $("mOrderQty").textContent = order.quantity || "-";
+  $("mOrderAmount").textContent = fmtShort(order.amount);
+
+  const isUpi = mode === "GPay";
+  $("masterUpiBox").classList.toggle("hidden", !isUpi);
+  if (isUpi) {
+    const formattedAmt = Number(order.amount || 0).toFixed(2);
+    const pn = encodeURIComponent("ROHITH RAGAV");
+    const tn = encodeURIComponent(`RRS Master Order - ${order.customerName}`);
+    $("mUpiPayBtn").href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${pn}&am=${formattedAmt}&cu=INR&tn=${tn}`;
+  }
+}
+
+$("masterCustomerSelect").addEventListener("change", updateMasterPanel);
+$("masterPaymentMode").addEventListener("change", updateMasterPanel);
+
+$("masterConfirmBtn").addEventListener("click", () => {
+  const id = $("masterCustomerSelect").value;
+  const mode = $("masterPaymentMode").value;
+  const list = getMasterOrders();
+  const idx = list.findIndex(m => m.id === id);
+  if (idx < 0) return;
+
+  list[idx].payment = mode;
+  list[idx].paymentStatus = mode === "GPay" ? "Submitted (UPI)" : "Pending Cash";
+  list[idx].paidAt = new Date().toISOString();
+  saveMasterOrders(list);
+
+  $("masterSuccess").classList.remove("hidden");
+  $("masterSuccess").innerHTML = `Order payment details for <b>${escapeHtml(list[idx].customerName)}</b> (${fmtShort(list[idx].amount)} via ${escapeHtml(mode)}) submitted successfully!`;
+  $("masterPanel").classList.add("hidden");
+  $("masterEmpty").classList.remove("hidden");
+  loadMasterDropdown();
+});
+
+$("mUpiId").textContent = UPI_ID;
+loadCustomerSuggestions();
 </script>
 </body>
 </html>
