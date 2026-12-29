@@ -52,39 +52,64 @@
     object-fit: contain;
     display: block;
   }
-  .tabs {
+  .utility-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 0 24px;
+    justify-content: flex-end;
+    padding: 10px 24px;
+    border-top: 1px solid #e5eaf2;
     border-bottom: 1px solid #e5eaf2;
-    background: #fff;
-    gap: 12px;
+    background: #f8fafc;
+    gap: 10px;
     flex-wrap: wrap;
   }
-  .tab-list {
+  .admin-layout {
     display: flex;
-    gap: 2px;
-    align-items: center;
-    overflow-x: auto;
+    min-height: 620px;
+    align-items: stretch;
+  }
+  .sidebar {
+    width: 235px;
+    flex-shrink: 0;
+    background: #f8fafc;
+    border-right: 1px solid #e5eaf2;
+    padding: 18px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .side-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 800;
+    color: #64748b;
+    padding: 0 12px 10px;
   }
   .side-btn {
-    padding: 14px 14px;
+    width: 100%;
+    padding: 11px 12px;
     font-weight: 700;
     font-size: 13px;
-    color: #475569;
+    color: #334155;
     border: 0;
-    border-bottom: 3px solid transparent;
+    border-left: 3px solid transparent;
+    border-radius: 8px;
     background: transparent;
     cursor: pointer;
     font-family: inherit;
     white-space: nowrap;
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: space-between;
+    text-align: left;
+    transition: all 0.15s ease;
   }
-  .side-btn:hover { color: var(--primary); }
-  .side-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .side-btn:hover { background: #eef4ff; color: var(--primary); }
+  .side-btn.active {
+    background: #eef4ff;
+    color: var(--primary);
+    border-left-color: var(--primary);
+  }
   .count {
     background: var(--primary);
     color: #fff;
@@ -116,7 +141,7 @@
   }
   .tab-link:hover { text-decoration: underline; }
 
-  .admin-main { padding: 26px 32px 34px; }
+  .admin-main { flex: 1; min-width: 0; padding: 24px 28px 34px; background: #fff; }
   .page-title {
     display: flex;
     align-items: flex-end;
@@ -324,10 +349,25 @@
     .stats, .stats.cols-4 { grid-template-columns: 1fr 1fr; }
     .detail-grid, .grid-2 { grid-template-columns: 1fr; }
   }
+  @media (max-width: 820px) {
+    .admin-layout { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      flex-direction: row;
+      overflow-x: auto;
+      border-right: 0;
+      border-bottom: 1px solid #e5eaf2;
+      padding: 10px 12px;
+      gap: 6px;
+    }
+    .side-label { display: none; }
+    .side-btn { width: auto; border-left: 0; border-bottom: 3px solid transparent; gap: 8px; }
+    .side-btn.active { border-left-color: transparent; border-bottom-color: var(--primary); }
+  }
   @media (max-width: 600px) {
     .stats, .stats.cols-2, .stats.cols-4 { grid-template-columns: 1fr; }
-    .admin-main { padding: 20px 14px; }
-    .tabs { padding: 0 12px; }
+    .admin-main { padding: 18px 14px; }
+    .utility-bar { padding: 8px 12px; justify-content: center; }
   }
 </style>
 </head>
@@ -338,24 +378,26 @@
     <img src="Flexora HUB Banner.png" alt="RRS FlexoraHub Banner" class="banner-img">
   </div>
 
-  <div class="tabs">
-    <div class="tab-list">
-      <button type="button" class="side-btn active" data-tab="dashboard">Dashboard</button>
-      <button type="button" class="side-btn" data-tab="orders">Orders <span id="todayOrderCount" class="count warn">0</span></button>
-      <button type="button" class="side-btn" data-tab="sendPayment">Send Payment Details <span id="sendPayCount" class="count wa">0</span></button>
-      <button type="button" class="side-btn" data-tab="jobs">Job Works <span id="jobCount" class="count">0</span></button>
-      <button type="button" class="side-btn" data-tab="master">Master Orders <span id="masterCount" class="count">0</span></button>
-      <button type="button" class="side-btn" data-tab="customers">Customers <span id="custCount" class="count">0</span></button>
-      <button type="button" class="side-btn" data-tab="accounts">Accounting <span id="pendingAlertBadge" class="count warn hidden">0</span></button>
-    </div>
-    <div class="tab-right">
-      <span id="syncStatus" class="sync-pill">Syncing...</span>
-      <button type="button" class="outline-btn" id="refreshBtn" style="padding:5px 10px;font-size:12px;">↻ Refresh</button>
-      <a class="tab-link" href="customer.html">Customer Portal ↗</a>
-    </div>
+  <!-- Banner keela utility bar: Live Sync, Refresh, Customer Portal mattum -->
+  <div class="utility-bar">
+    <span id="syncStatus" class="sync-pill">Syncing...</span>
+    <button type="button" class="outline-btn" id="refreshBtn" style="padding:5px 12px;font-size:12px;">↻ Refresh</button>
+    <a class="tab-link" href="customer.html">Customer Portal ↗</a>
   </div>
 
-  <main class="admin-main">
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="side-label">WORKSPACE</div>
+      <button type="button" class="side-btn active" data-tab="dashboard"><span>Dashboard</span></button>
+      <button type="button" class="side-btn" data-tab="orders"><span>Orders</span> <span id="todayOrderCount" class="count warn">0</span></button>
+      <button type="button" class="side-btn" data-tab="sendPayment"><span>Send Payment Details</span> <span id="sendPayCount" class="count wa">0</span></button>
+      <button type="button" class="side-btn" data-tab="jobs"><span>Job Works</span> <span id="jobCount" class="count">0</span></button>
+      <button type="button" class="side-btn" data-tab="master"><span>Master Orders</span> <span id="masterCount" class="count">0</span></button>
+      <button type="button" class="side-btn" data-tab="customers"><span>Customers</span> <span id="custCount" class="count">0</span></button>
+      <button type="button" class="side-btn" data-tab="accounts"><span>Accounting</span> <span id="pendingAlertBadge" class="count warn hidden">0</span></button>
+    </aside>
+
+    <main class="admin-main">
     <!-- 1. DASHBOARD + SET PRICES -->
     <section id="dashboard" class="tab-view">
       <div class="page-title">
@@ -533,7 +575,8 @@
         <div id="accountsTable"></div>
       </div>
     </section>
-  </main>
+    </main>
+  </div>
 </div>
 
 <footer>RRS FlexoraHub · Admin Workspace</footer>
