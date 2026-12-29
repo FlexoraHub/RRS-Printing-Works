@@ -391,12 +391,13 @@
     <aside class="sidebar">
       <div class="side-label">WORKSPACE</div>
       <button type="button" class="side-btn active" data-tab="dashboard"><span>Dashboard</span></button>
-      <button type="button" class="side-btn" data-tab="orders"><span>Orders</span> <span id="todayOrderCount" class="count warn">0</span></button>
-      <button type="button" class="side-btn" data-tab="sendPayment"><span>Send Payment Details</span> <span id="sendPayCount" class="count wa">0</span></button>
-      <button type="button" class="side-btn" data-tab="jobs"><span>Job Works</span> <span id="jobCount" class="count">0</span></button>
       <button type="button" class="side-btn" data-tab="master"><span>Master Orders</span> <span id="masterCount" class="count">0</span></button>
+      <button type="button" class="side-btn" data-tab="orders"><span>Orders</span> <span id="todayOrderCount" class="count warn">0</span></button>
+      <button type="button" class="side-btn" data-tab="jobs"><span>Job Works</span> <span id="jobCount" class="count">0</span></button>
       <button type="button" class="side-btn" data-tab="customers"><span>Customers</span> <span id="custCount" class="count">0</span></button>
       <button type="button" class="side-btn" data-tab="accounts"><span>Accounting</span> <span id="pendingAlertBadge" class="count warn hidden">0</span></button>
+      <button type="button" class="side-btn" data-tab="genInvoice"><span>Generate Invoice</span> <span id="genInvCount" class="count">0</span></button>
+      <button type="button" class="side-btn" data-tab="sendPayment"><span>Send Payment Details</span> <span id="sendPayCount" class="count wa">0</span></button>
     </aside>
 
     <main class="admin-main">
@@ -577,6 +578,43 @@
         <div id="accountsTable"></div>
       </div>
     </section>
+    <!-- 8. GENERATE INVOICE (EXACT Sanjith_RRS-226.pdf FORMAT) -->
+    <section id="genInvoice" class="tab-view hidden">
+      <div class="page-title">
+        <div>
+          <span class="eyebrow">FINAL BILLING</span>
+          <h1>Generate Invoice</h1>
+          <p>Only orders with finalized amounts (after you fix &amp; update the rate) appear here. Preview, download/print PDF in the exact RRS FlexoraHub format, and send via WhatsApp.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input id="invSearch" placeholder="Search order ID (RRS-226) / customer / mobile / job">
+          <select id="invFilter">
+            <option value="Ready">Ready Orders (Amount Fixed)</option>
+            <option value="All">All Orders</option>
+          </select>
+        </div>
+        <div id="genInvoiceTable"></div>
+      </div>
+
+      <!-- Exact Invoice Preview Card matching Sanjith_RRS-226.pdf -->
+      <div id="invoicePreviewPanel" class="panel hidden">
+        <div class="panel-title">
+          <div>
+            <h2>Invoice Preview — <span id="invPrevTitle">RRS-226</span></h2>
+            <p>Exact match to your sample PDF format (Sanjith_RRS-226.pdf)</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="primary-btn" id="invPrintBtn">Print / Save PDF</button>
+            <a class="wa-btn" id="invWaBtn" href="#" target="_blank" rel="noopener">Send via WhatsApp ↗</a>
+            <button type="button" class="action-link" onclick="$('invoicePreviewPanel').classList.add('hidden')">Close ✕</button>
+          </div>
+        </div>
+        <div id="invoicePreviewArea" style="background:#f8fafc;padding:24px;border-radius:10px;border:1px solid #e2e8f0;overflow-x:auto;"></div>
+      </div>
+    </section>
     </main>
   </div>
 </div>
@@ -725,6 +763,19 @@ async function postToBackend(payload) {
     await db.child("customers/" + payload.id).remove();
     return { ok: true };
   }
+  if (action === "deleteOrder") {
+    await db.child("orders/" + payload.id).remove();
+    return { ok: true };
+  }
+  if (action === "editMasterJob") {
+    await db.child("masterJobs/" + payload.id).update({
+      jobTitle: payload.jobTitle,
+      pages: Number(payload.pages) || 1,
+      basePrice: Number(payload.basePrice) || 0,
+      spiralPrice: Number(payload.spiralPrice) || 0
+    });
+    return { ok: true };
+  }
   return { ok: false, error: "Unknown action" };
 }
 
@@ -797,7 +848,11 @@ function jobTableRows(list) {
     <td>${o.printType === "bw" ? "B&W" : "Color"} · ${o.sides === "single" ? "Single" : "Front&Back"} · ${o.pages}p × ${o.copies}${isYes(o.spiral) ? " · Spiral" : ""}</td>
     <td><b>${money(o.amount)}</b></td>
     <td>${statusPill(o.status)}</td>
-    <td><button class="action-link" onclick="showDetail('${o.id}')">View</button></td>
+    <td style="white-space:nowrap;">
+      <button class="action-link" onclick="showDetail('${o.id}')">View</button>
+      <button class="action-link" onclick="editOrder('${o.id}')">Edit</button>
+      <button class="action-link danger" onclick="deleteOrder('${o.id}')">Delete</button>
+    </td>
   </tr>`).join("")}</tbody></table></div>`;
 }
 
@@ -827,6 +882,8 @@ function render() {
   $("sendPayCount").textContent = pendingPayOrders.length;
   $("custCount").textContent = customers.length;
   $("masterCount").textContent = masterJobs.length;
+  const readyInvOrders = orders.filter(o => Number(o.amount || 0) > 0);
+  if ($("genInvCount")) $("genInvCount").textContent = readyInvOrders.length;
 
   const cashReceived = orders.filter(o => o.paymentStatus === "Received" && o.payment === "Cash").reduce((s, o) => s + (+o.receivedAmount || +o.amount || 0), 0);
   const gpayReceived = orders.filter(o => o.paymentStatus === "Received" && o.payment === "GPay").reduce((s, o) => s + (+o.receivedAmount || +o.amount || 0), 0);
@@ -870,9 +927,14 @@ function render() {
           <td><input class="inline-input" type="number" step="0.5" min="0" id="pr_${o.id}" value="${defRate}" ${isLocked ? "disabled" : ""} oninput="recalcOrderRow('${o.id}', ${sheets})"></td>
           <td><input class="inline-input" type="number" step="1" min="0" id="sp_${o.id}" value="${defSpiral}" ${isLocked || !hasSpiral ? "disabled" : ""} oninput="recalcOrderRow('${o.id}', ${sheets})"></td>
           <td><b id="tot_${o.id}" style="color:var(--primary);">${money(o.amount || estTotal)}</b></td>
-          <td>${isLocked
-            ? `<span class="pill locked">Locked ✓</span>`
-            : `<button class="primary-btn" style="padding:7px 14px;font-size:12px;" onclick="saveOrderAmount('${o.id}', ${sheets})">OK &amp; Save</button>`}</td>
+          <td style="white-space:nowrap;">
+            ${isLocked
+              ? `<span class="pill locked">Locked ✓</span>`
+              : `<button class="primary-btn" style="padding:6px 11px;font-size:12px;" onclick="saveOrderAmount('${o.id}', ${sheets})">OK &amp; Save</button>`}
+            <button class="action-link" onclick="showDetail('${o.id}')">View</button>
+            <button class="action-link" onclick="editOrder('${o.id}')">Edit</button>
+            <button class="action-link danger" onclick="deleteOrder('${o.id}')">Delete</button>
+          </td>
         </tr>`;
       }).join("")}</tbody></table></div>`
     : `<p class="muted">No orders received today yet.</p>`;
@@ -919,7 +981,11 @@ function render() {
         <td><b>₹${bp.toFixed(2)}</b></td>
         <td>₹${sp.toFixed(2)}</td>
         <td><b style="color:var(--primary);">₹${(bp + sp).toFixed(2)}</b></td>
-        <td><button class="action-link danger" onclick="deleteMasterJob('${j.id}')">Delete</button></td>
+        <td style="white-space:nowrap;">
+          <button class="action-link" onclick="viewMasterJob('${j.id}')">View</button>
+          <button class="action-link" onclick="editMasterJob('${j.id}')">Edit</button>
+          <button class="action-link danger" onclick="deleteMasterJob('${j.id}')">Delete</button>
+        </td>
       </tr>`;
       }).join("")}</tbody></table></div>`
     : `<p class="muted">No master jobs added yet.</p>`;
@@ -948,6 +1014,31 @@ function render() {
       }).join("")}</tbody></table></div>`
     : `<p class="muted">No customers yet.</p>`;
 
+
+  // 8. Generate Invoice table
+  const invQ = ($("invSearch")?.value || "").toLowerCase();
+  const invF = $("invFilter")?.value || "Ready";
+  const invList = orders.filter(o =>
+    (invF === "All" || Number(o.amount || 0) > 0) &&
+    [o.invoiceId, o.id, o.name, o.mobile, o.fileName].some(v => String(v || "").toLowerCase().includes(invQ))
+  );
+  if ($("genInvoiceTable")) {
+    $("genInvoiceTable").innerHTML = invList.length
+      ? `<div class="table-wrap"><table><thead><tr><th>Invoice ID</th><th>Customer</th><th>Job Name</th><th>Specs</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody>${invList.map(o => `<tr>
+          <td><b>${escapeHtml(o.invoiceId || o.id)}</b></td>
+          <td><b>${escapeHtml(o.name)}</b><br><small class="muted">${escapeHtml(o.mobile || "-")}</small></td>
+          <td>${escapeHtml(o.fileName)}</td>
+          <td>${o.pages} Pages · ${o.printType === "bw" ? "Black & White" : "Color"} · ${o.sides === "single" ? "Single Side" : "Front & Back"}</td>
+          <td><b style="color:var(--primary);">${money(o.amount)}</b></td>
+          <td>${payPill(o.paymentStatus)}</td>
+          <td style="white-space:nowrap;">
+            <button class="primary-btn" style="padding:6px 12px;font-size:12px;" onclick="previewInvoice('${o.id}')">Generate Invoice</button>
+            <a class="wa-btn" style="padding:6px 10px;font-size:11.5px;" href="${buildWhatsAppUrl(o)}" target="_blank" rel="noopener">WhatsApp ↗</a>
+          </td>
+        </tr>`).join("")}</tbody></table></div>`
+      : `<p class="muted">No finalized orders ready for invoice generation yet.</p>`;
+  }
+
   // 7. Accounting
   $("cashTotal").textContent = money(cashReceived);
   $("gpayTotal").textContent = money(gpayReceived);
@@ -970,9 +1061,12 @@ function render() {
               </select>`}</td>
           <td><b>${money(o.amount)}</b></td>
           <td>${payPill(o.paymentStatus)}</td>
-          <td>${isLocked
-            ? `<span class="pill locked">Locked ✓</span>`
-            : `<button class="action-link" onclick="markPaid('${o.id}')">Mark Received</button>`}</td>
+          <td style="white-space:nowrap;">
+            ${isLocked
+              ? `<span class="pill locked">Locked ✓</span>`
+              : `<button class="action-link" onclick="markPaid('${o.id}')">Mark Received</button>`}
+            <button class="action-link danger" onclick="deleteOrder('${o.id}')">Delete</button>
+          </td>
         </tr>`;
       }).join("")}</tbody></table></div>`
     : `<p class="muted">No ${accView === "today" ? "today" : "accounting"} entries yet.</p>`;
@@ -1015,6 +1109,8 @@ function showDetail(id) {
     <button class="secondary" onclick="setStatus('${o.id}','Printing')">Mark Printing</button>
     <button class="secondary" onclick="setStatus('${o.id}','Completed')">Mark Completed</button>
     ${o.paymentStatus !== "Received" ? `<button class="secondary" onclick="markPaid('${o.id}')">Mark Payment Received</button>` : `<span class="pill done" style="padding:9px 14px;">Payment Locked ✓</span>`}
+    <button class="secondary" onclick="editOrder('${o.id}')">Edit Order</button>
+    <button style="background:#dc2626;" onclick="deleteOrder('${o.id}')">Delete Order</button>
     <a class="wa-btn" href="${buildWhatsAppUrl(o)}" target="_blank" rel="noopener">WhatsApp Bill ↗</a>
   </div>`;
 }
@@ -1148,6 +1244,181 @@ async function updatePayAmount(id) {
   await loadFromBackend();
 }
 window.updatePayAmount = updatePayAmount;
+
+async function editOrder(id) {
+  const o = state.orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  const newName = prompt("Edit Customer Name:", o.name || "");
+  if (newName === null) return;
+  const newMobile = prompt("Edit Mobile Number:", o.mobile || "");
+  if (newMobile === null) return;
+  const newFile = prompt("Edit File / Job Name:", o.fileName || "");
+  if (newFile === null) return;
+  const newPages = prompt("Edit Pages:", o.pages || 1);
+  if (newPages === null) return;
+  const newCopies = prompt("Edit Copies:", o.copies || 1);
+  if (newCopies === null) return;
+  const newAmt = prompt("Edit Total Amount (₹):", o.amount || 0);
+  if (newAmt === null) return;
+
+  await postToBackend({
+    action: "updateOrder",
+    id,
+    updates: {
+      name: newName.trim() || o.name,
+      mobile: newMobile.trim(),
+      fileName: newFile.trim() || o.fileName,
+      pages: Math.max(1, Number(newPages) || 1),
+      copies: Math.max(1, Number(newCopies) || 1),
+      amount: Math.max(0, Number(newAmt) || 0)
+    }
+  });
+  await loadFromBackend();
+}
+
+async function deleteOrder(id) {
+  const o = state.orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  if (!confirm(`Delete order ${o.invoiceId || o.id} (${o.name}) permanently from Firebase?`)) return;
+  await postToBackend({ action: "deleteOrder", id });
+  if ($("jobDetail")) $("jobDetail").classList.add("hidden");
+  await loadFromBackend();
+}
+
+function viewMasterJob(id) {
+  const j = state.masterJobs.find(x => String(x.id) === String(id));
+  if (!j) return;
+  const bp = Number(j.basePrice || 0);
+  const sp = Number(j.spiralPrice || 0);
+  alert(`Master Job: ${j.jobTitle}\nPages: ${j.pages}\nBase Price: ₹${bp.toFixed(2)}\nSpiral Price: ₹${sp.toFixed(2)}\nWith Spiral Total: ₹${(bp + sp).toFixed(2)}`);
+}
+
+async function editMasterJob(id) {
+  const j = state.masterJobs.find(x => String(x.id) === String(id));
+  if (!j) return;
+  const newTitle = prompt("Edit Master Job Name:", j.jobTitle || "");
+  if (newTitle === null || !newTitle.trim()) return;
+  const newPages = prompt("Edit Pages:", j.pages || 1);
+  if (newPages === null) return;
+  const newBase = prompt("Edit Base Price (₹):", j.basePrice || 0);
+  if (newBase === null) return;
+  const newSpiral = prompt("Edit Spiral Price (₹):", j.spiralPrice || 0);
+  if (newSpiral === null) return;
+
+  await postToBackend({
+    action: "editMasterJob",
+    id,
+    jobTitle: newTitle.trim(),
+    pages: Math.max(1, Number(newPages) || 1),
+    basePrice: Math.max(0, Number(newBase) || 0),
+    spiralPrice: Math.max(0, Number(newSpiral) || 0)
+  });
+  await loadFromBackend();
+}
+
+window.editOrder = editOrder;
+window.deleteOrder = deleteOrder;
+window.viewMasterJob = viewMasterJob;
+window.editMasterJob = editMasterJob;
+
+
+function formatInvDate(isoStr) {
+  const d = isoStr ? new Date(isoStr) : new Date();
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${days[d.getDay()]} - ${String(d.getDate()).padStart(2, "0")} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function buildExactInvoiceHtml(o) {
+  const invNo = o.invoiceId || o.id || "RRS-226";
+  const dateStr = formatInvDate(o.createdAt);
+  const color = o.printType === "bw" ? "Black &amp; White" : "Color";
+  const side = o.sides === "single" ? "Single Side" : "Front &amp; Back";
+  const pages = Number(o.pages || 0);
+  const total = Number(o.amount || 0);
+  const paid = o.paymentStatus === "Received" ? Number(o.receivedAmount || total) : Number(o.receivedAmount || 0);
+  const balance = Math.max(0, total - paid);
+  const fmtAmt = n => Number.isInteger(n) ? `₹ ${n}` : `₹ ${n.toFixed(2)}`;
+
+  return `
+  <div style="max-width:740px;margin:0 auto;background:#ffffff;border:1px solid #cbd5e1;padding:22px 26px;font-family:'Segoe UI',Arial,sans-serif;color:#111827;">
+    <div style="text-align:center;margin-bottom:10px;">
+      <img src="Flexora HUB Banner.png" alt="RRS FlexoraHub" style="width:100%;max-height:140px;object-fit:contain;display:block;">
+    </div>
+    <div style="border-top:2px solid rgb(3,64,171);margin:10px 0 12px;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <span style="font-size:13px;font-weight:700;color:#334155;">[${escapeHtml(invNo)}]</span>
+      <span style="font-size:20px;font-weight:800;letter-spacing:1.2px;color:rgb(3,64,171);">INVOICE</span>
+      <span style="font-size:13px;font-weight:600;color:#334155;">${escapeHtml(dateStr)}</span>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px;">
+      <tbody>
+        <tr>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;width:44%;font-weight:600;background:#f8fafc;">Name of the Customer</td>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;font-weight:700;">${escapeHtml(o.name)}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;font-weight:600;background:#f8fafc;">Name of the Job</td>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;">${escapeHtml(o.fileName)}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;font-weight:600;background:#f8fafc;">Number of Pages</td>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;">${pages} Pages</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;font-weight:600;background:#f8fafc;">Print Color</td>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;">${color}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;font-weight:600;background:#f8fafc;">Print Side</td>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;">${side}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #94a3b8;padding:11px 14px;font-weight:800;background:#eef4ff;color:rgb(3,64,171);">Grand Total</td>
+          <td style="border:1px solid #94a3b8;padding:11px 14px;font-weight:800;background:#eef4ff;color:rgb(3,64,171);">${fmtAmt(total)}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;font-weight:600;background:#f8fafc;">Amount Paid</td>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;font-weight:700;color:#166534;">${fmtAmt(paid)}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;font-weight:700;background:#f8fafc;">Balance to be Paid</td>
+          <td style="border:1px solid #94a3b8;padding:10px 14px;font-weight:700;color:${balance > 0 ? "#b91c1c" : "#166534"};">${fmtAmt(balance)}</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="text-align:center;font-size:13px;font-weight:700;color:rgb(3,64,171);margin-top:16px;">
+      Thank you for choosing RRS FlexoraHub!
+    </div>
+  </div>`;
+}
+
+let currentInvOrderId = null;
+function previewInvoice(id) {
+  const o = state.orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  currentInvOrderId = id;
+  $("invPrevTitle").textContent = o.invoiceId || o.id;
+  $("invoicePreviewArea").innerHTML = buildExactInvoiceHtml(o);
+  $("invWaBtn").href = buildWhatsAppUrl(o);
+  $("invoicePreviewPanel").classList.remove("hidden");
+  $("invoicePreviewPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+if ($("invPrintBtn")) {
+  $("invPrintBtn").addEventListener("click", () => {
+    const o = state.orders.find(x => String(x.id) === String(currentInvOrderId));
+    if (!o) return;
+    const w = window.open("", "_blank");
+    w.document.write(`<!DOCTYPE html><html><head><title>${escapeHtml(o.invoiceId || o.id)}</title><style>@page{margin:12mm;}body{margin:0;padding:10px;background:#fff;}</style></head><body>${buildExactInvoiceHtml(o)}<script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`);
+    w.document.close();
+  });
+}
+
+if ($("invSearch")) $("invSearch").addEventListener("input", render);
+if ($("invFilter")) $("invFilter").addEventListener("change", render);
+window.previewInvoice = previewInvoice;
+
 window.recalcOrderRow = recalcOrderRow;
 window.saveOrderAmount = saveOrderAmount;
 
