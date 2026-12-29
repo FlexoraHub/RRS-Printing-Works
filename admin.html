@@ -472,7 +472,9 @@
         </div>
         <form id="addMasterJobForm" class="toolbar">
           <input id="masterJobTitle" required placeholder="Job Name (e.g. Project 1)">
-          <input id="masterJobPages" type="number" min="1" required placeholder="Number of Pages (e.g. 50)" style="max-width:220px;">
+          <input id="masterJobPages" type="number" min="1" required placeholder="Pages (e.g. 10)" style="max-width:130px;">
+          <input id="masterJobPrice" type="number" step="0.5" min="0" required placeholder="Base Price ₹ (e.g. 20)" style="max-width:165px;">
+          <input id="masterJobSpiralPrice" type="number" step="0.5" min="0" value="30" required placeholder="Spiral ₹ (e.g. 30)" style="max-width:150px;">
           <button class="primary-btn" type="submit">+ Add Master Job</button>
         </form>
         <div id="masterJobsTable"></div>
@@ -761,12 +763,19 @@ function render() {
 
   // 5. Master Jobs
   $("masterJobsTable").innerHTML = masterJobs.length
-    ? `<div class="table-wrap"><table><thead><tr><th>#</th><th>Job Name</th><th>Pages</th><th>Action</th></tr></thead><tbody>${masterJobs.map((j, idx) => `<tr>
+    ? `<div class="table-wrap"><table><thead><tr><th>#</th><th>Job Name</th><th>Pages</th><th>Base Price (₹)</th><th>Spiral Price (₹)</th><th>With Spiral Total</th><th>Action</th></tr></thead><tbody>${masterJobs.map((j, idx) => {
+        const bp = Number(j.basePrice || 0);
+        const sp = Number(j.spiralPrice || 0);
+        return `<tr>
         <td><b>${idx + 1}</b></td>
         <td><b>${escapeHtml(j.jobTitle)}</b></td>
         <td><span class="pill">${escapeHtml(j.pages)} pages</span></td>
+        <td><b>₹${bp.toFixed(2)}</b></td>
+        <td>₹${sp.toFixed(2)}</td>
+        <td><b style="color:var(--primary);">₹${(bp + sp).toFixed(2)}</b></td>
         <td><button class="action-link danger" onclick="deleteMasterJob('${j.id}')">Delete</button></td>
-      </tr>`).join("")}</tbody></table></div>`
+      </tr>`;
+      }).join("")}</tbody></table></div>`
     : `<p class="muted">No master jobs added yet.</p>`;
 
   // 6. Customers
@@ -907,9 +916,12 @@ $("addMasterJobForm").addEventListener("submit", async e => {
   await postToBackend({
     action: "addMasterJob",
     jobTitle: $("masterJobTitle").value.trim(),
-    pages: Math.max(1, +$("masterJobPages").value || 1)
+    pages: Math.max(1, +$("masterJobPages").value || 1),
+    basePrice: Math.max(0, +$("masterJobPrice").value || 0),
+    spiralPrice: Math.max(0, +$("masterJobSpiralPrice").value || 0)
   });
   $("addMasterJobForm").reset();
+  $("masterJobSpiralPrice").value = 30;
   await loadFromBackend();
 });
 async function deleteMasterJob(id) {
