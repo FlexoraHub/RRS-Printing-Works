@@ -355,6 +355,8 @@
   }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
 <body>
 
@@ -596,36 +598,115 @@ function escapeHtml(s) {
   }[c]));
 }
 
-async function loadFromBackend() {
-  try {
-    $("syncStatus").textContent = "Syncing...";
-    $("syncStatus").className = "sync-pill";
-    const res = await fetch(`${WEBAPP_URL}?action=getAll&_=${Date.now()}`);
-    const data = await res.json();
-    if (!data.ok) throw new Error(data.error || "Failed to load");
-    state.customers = data.customers || [];
-    state.masterJobs = data.masterJobs || [];
-    if (data.prices) state.prices = data.prices;
+const firebaseConfig = {
+  apiKey: "AIzaSyB_9G6pvVExyoWj8CAQ_GjymaTwp5o0z2s",
+  authDomain: "rrs-print-desk.firebaseapp.com",
+  databaseURL: "https://rrs-print-desk-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "rrs-print-desk",
+  storageBucket: "rrs-print-desk.firebasestorage.app",
+  messagingSenderId: "256211708479",
+  appId: "1:256211708479:web:e5bc2b6f0872b1bb99a68a",
+  measurementId: "G-76TR3CKYR3"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database().ref("printDesk");
+
+function objToArr(val) {
+  if (!val) return [];
+  if (Array.isArray(val)) return val.filter(Boolean);
+  return Object.keys(val).map(k => ({ ...val[k], _key: k }));
+}
+
+function loadFromBackend() {
+  $("syncStatus").textContent = "Connecting...";
+  $("syncStatus").className = "sync-pill";
+  db.on("value", snap => {
+    const data = snap.val() || {};
+    state.customers = objToArr(data.customers);
+    state.masterJobs = objToArr(data.masterJobs);
+    if (data.prices && data.prices.bw && data.prices.color) state.prices = data.prices;
     loadCustomerSuggestions();
     loadMasterJobsDropdown();
     updatePortalEstimate();
     updateMasterEstimate();
-    $("syncStatus").textContent = "Connected ✓";
+    $("syncStatus").textContent = "Live ✓";
     $("syncStatus").className = "sync-pill ok";
-  } catch (err) {
+  }, err => {
     $("syncStatus").textContent = "Offline / Error";
     $("syncStatus").className = "sync-pill err";
     console.error(err);
-  }
+  });
 }
 
-async function postToBackend(payload) {
+async function uploadFilesToDrive(payload) {
+  if (!payload.files || !payload.files.length) return [];
   const res = await fetch(WEBAPP_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   });
-  return await res.json();
+  const resp = await res.json();
+  return resp.fileUrls || [];
+}
+
+async function upsertCustomerFB(name, mobile) {
+  const cleanName = String(name || "").trim();
+  const cleanMobile = String(mobile || "").trim();
+  if (!cleanName) return;
+  const list = state.customers || [];
+  let maxId = 0;
+  for (const c of list) {
+    const num = parseInt(String(c.id || "").replace(/\D/g, ""), 10);
+    if (!isNaN(num) && num < 100000 && num > maxId) maxId = num;
+    if (String(c.name || "").toLowerCase() === cleanName.toLowerCase() || (cleanMobile && String(c.mobile) === cleanMobile)) {
+      const key = c._key || c.id;
+      await db.child("customers/" + key).update({ name: cleanName, mobile: cleanMobile || c.mobile || "" });
+      return;
+    }
+  }
+  const nextId = String(maxId + 1).padStart(3, "0");
+  await db.child("customers/" + nextId).set({
+    id: nextId, name: cleanName, mobile: cleanMobile, createdAt: new Date().toISOString()
+  });
+}
+
+async function postToBackend(payload) {
+  if (payload.action === "submitOrder") {
+    let uploadedUrls = [];
+    if (Array.isArray(payload.files) && payload.files.length > 0) {
+      uploadedUrls = await uploadFilesToDrive(payload);
+    }
+    const ordSnap = await db.child("orders").once("value");
+    const ordCount = ordSnap.numChildren();
+    const invoiceId = "RRS-INV-" + String(ordCount + 1).padStart(3, "0");
+    const id = (payload.source === "Master Order" ? "MO" : "PR") + Date.now().toString().slice(-8);
+
+    const orderObj = {
+      id,
+      invoiceId,
+      source: payload.source || "Portal",
+      createdAt: new Date().toISOString(),
+      name: payload.name || "",
+      mobile: payload.mobile || "",
+      fileName: payload.fileName || "",
+      fileUrls: uploadedUrls.join(" , "),
+      printType: payload.printType || "bw",
+      sides: payload.sides || "single",
+      pages: Number(payload.pages) || 0,
+      copies: Number(payload.copies) || 1,
+      spiral: payload.spiral ? "Yes" : "No",
+      payment: payload.payment || "Pending",
+      amount: Number(payload.amount) || 0,
+      status: "New",
+      paymentStatus: "Pending",
+      receivedAmount: 0
+    };
+
+    await db.child("orders/" + id).set(orderObj);
+    await upsertCustomerFB(payload.name, payload.mobile);
+    return { ok: true, id, invoiceId, fileUrls: uploadedUrls };
+  }
+  return { ok: false, error: "Unsupported action" };
 }
 
 function fileToBase64(file) {
