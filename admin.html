@@ -392,11 +392,12 @@
       <div class="side-label">WORKSPACE</div>
       <button type="button" class="side-btn active" data-tab="dashboard"><span>Dashboard</span></button>
       <button type="button" class="side-btn" data-tab="master"><span>Master Orders</span> <span id="masterCount" class="count">0</span></button>
-      <button type="button" class="side-btn" data-tab="orders"><span>Orders</span> <span id="todayOrderCount" class="count warn">0</span></button>
-      <button type="button" class="side-btn" data-tab="jobs"><span>Job Works</span> <span id="jobCount" class="count">0</span></button>
+      <button type="button" class="side-btn" data-tab="orders"><span>Total Orders</span> <span id="todayOrderCount" class="count warn">0</span></button>
+      <button type="button" class="side-btn" data-tab="jobs"><span>Today Job Works</span> <span id="jobCount" class="count">0</span></button>
       <button type="button" class="side-btn" data-tab="customers"><span>Customers</span> <span id="custCount" class="count">0</span></button>
       <button type="button" class="side-btn" data-tab="accounts"><span>Accounting</span> <span id="pendingAlertBadge" class="count warn hidden">0</span></button>
       <button type="button" class="side-btn" data-tab="genInvoice"><span>Generate Invoice</span> <span id="genInvCount" class="count">0</span></button>
+      <button type="button" class="side-btn" data-tab="uploadedFiles"><span>Uploaded Files</span> <span id="filesCount" class="count">0</span></button>
       <button type="button" class="side-btn" data-tab="sendPayment"><span>Send Payment Details</span> <span id="sendPayCount" class="count wa">0</span></button>
     </aside>
 
@@ -423,6 +424,23 @@
           <b id="statReceived">₹0.00</b>
           <small id="statReceivedBreak">Cash: ₹0.00 · GPay: ₹0.00</small>
         </article>
+      </div>
+
+      <!-- MASTER ORDERS OVERVIEW WITH DROPDOWN ON DASHBOARD -->
+      <div class="panel">
+        <div class="panel-title">
+          <div>
+            <h2>Master Orders (<span id="dashMasterTotal">0</span>)</h2>
+            <p>View &amp; filter Master Order jobs directly from the Dashboard.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="dashMasterFilter" style="width:auto;min-width:190px;padding:7px 10px;font-size:12.5px;">
+              <option value="All">All Master Orders</option>
+            </select>
+            <button type="button" class="outline-btn" data-goto="master">Manage Master Orders →</button>
+          </div>
+        </div>
+        <div id="dashMasterTable"></div>
       </div>
 
       <!-- SET PRICES SECTION (A4 Default Rates) ON DASHBOARD -->
@@ -454,9 +472,9 @@
     <section id="orders" class="tab-view hidden">
       <div class="page-title">
         <div>
-          <span class="eyebrow">RECEIVED ORDERS</span>
-          <h1>Today's Received Orders</h1>
-          <p>Enter Page Rate (₹) and Spiral Amount (₹) manually for today's uploaded orders, then click OK to save to Google Sheets.</p>
+          <span class="eyebrow">ALL ORDERS</span>
+          <h1>Total Orders</h1>
+          <p>View all overall orders received across Portal &amp; Master Orders. Edit page/spiral rates manually and save directly to Firebase.</p>
         </div>
         <span class="date-pill" id="ordersTodayPill"></span>
       </div>
@@ -489,7 +507,7 @@
     <!-- 4. JOB WORKS -->
     <section id="jobs" class="tab-view hidden">
       <div class="page-title">
-        <div><span class="eyebrow">ORDER MANAGEMENT</span><h1>Job Works</h1><p>Open uploaded files directly from Google Drive (auto-deleted after 7 days).</p></div>
+        <div><span class="eyebrow">TODAY'S WORK</span><h1>Today Job Works</h1><p>Orders received today only. Open uploaded files directly from Google Drive.</p></div>
       </div>
       <div class="panel">
         <div class="toolbar">
@@ -613,6 +631,27 @@
           </div>
         </div>
         <div id="invoicePreviewArea" style="background:#f8fafc;padding:24px;border-radius:10px;border:1px solid #e2e8f0;overflow-x:auto;"></div>
+      </div>
+    </section>
+    <!-- 9. UPLOADED FILES (View all customer files, delete single selected file, delete all files) -->
+    <section id="uploadedFiles" class="tab-view hidden">
+      <div class="page-title">
+        <div>
+          <span class="eyebrow">FILE MANAGER</span>
+          <h1>Uploaded Files</h1>
+          <p>Access all documents uploaded by customers. Delete individual files or clear all uploaded file records.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="deleteAllFilesBtn" class="primary-btn" style="background:#dc2626;">Delete All Files</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input id="filesSearch" placeholder="Search file name / customer / order ID">
+          <span class="date-pill" id="filesSummaryPill">0 Files</span>
+        </div>
+        <div id="uploadedFilesTable"></div>
       </div>
     </section>
     </main>
@@ -877,8 +916,8 @@ function render() {
   const pending = orders.filter(o => o.status !== "Completed");
   const pendingPayOrders = orders.filter(o => o.paymentStatus !== "Received");
 
-  $("jobCount").textContent = orders.length;
-  $("todayOrderCount").textContent = todayOrders.length;
+  $("jobCount").textContent = todayOrders.length;
+  $("todayOrderCount").textContent = orders.length;
   $("sendPayCount").textContent = pendingPayOrders.length;
   $("custCount").textContent = customers.length;
   $("masterCount").textContent = masterJobs.length;
@@ -899,6 +938,27 @@ function render() {
   $("statReceivedBreak").textContent = `Cash: ${money(cashReceived)} · GPay: ${money(gpayReceived)}`;
   $("recentJobs").innerHTML = jobTableRows(orders.slice(0, 5));
 
+  // Dashboard Master Orders panel with dropdown
+  const dashMasterSel = $("dashMasterFilter");
+  if (dashMasterSel) {
+    const prevVal = dashMasterSel.value;
+    const jobNames = [...new Set(masterJobs.map(j => String(j.jobTitle || "")).filter(Boolean))];
+    dashMasterSel.innerHTML = `<option value="All">All Master Orders</option>` +
+      jobNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+    if (jobNames.includes(prevVal)) dashMasterSel.value = prevVal;
+    const chosenJob = dashMasterSel.value;
+    const dashMasterOrders = orders.filter(o =>
+      String(o.source || "") === "Master Order" &&
+      (chosenJob === "All" || String(o.fileName || "") === chosenJob)
+    );
+    if ($("dashMasterTotal")) $("dashMasterTotal").textContent = dashMasterOrders.length;
+    if ($("dashMasterTable")) {
+      $("dashMasterTable").innerHTML = dashMasterOrders.length
+        ? jobTableRows(dashMasterOrders)
+        : `<p class="muted">No master orders placed yet${chosenJob !== "All" ? ` for "${escapeHtml(chosenJob)}"` : ""}.</p>`;
+    }
+  }
+
   // Pending Alert
   const pendingBadge = $("pendingAlertBadge");
   if (pending.length > 0) {
@@ -911,9 +971,9 @@ function render() {
     $("pendingPrintAlert").classList.add("hidden");
   }
 
-  // 2. ORDERS (Today's received orders with manual page rate & spiral rate input)
-  $("todayOrdersTable").innerHTML = todayOrders.length
-    ? `<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Pages / Specs</th><th>Spiral</th><th>Page Rate (₹)</th><th>Spiral Amt (₹)</th><th>Total</th><th>Action</th></tr></thead><tbody>${todayOrders.map(o => {
+  // 2. TOTAL ORDERS (All overall orders with manual page rate & spiral rate input)
+  $("todayOrdersTable").innerHTML = orders.length
+    ? `<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Pages / Specs</th><th>Spiral</th><th>Page Rate (₹)</th><th>Spiral Amt (₹)</th><th>Total</th><th>Action</th></tr></thead><tbody>${orders.map(o => {
         const sheets = calcSheets(o);
         const defRate = defaultRateForOrder(o);
         const hasSpiral = isYes(o.spiral);
@@ -937,7 +997,7 @@ function render() {
           </td>
         </tr>`;
       }).join("")}</tbody></table></div>`
-    : `<p class="muted">No orders received today yet.</p>`;
+    : `<p class="muted">No orders received yet.</p>`;
 
   // 3. SEND PAYMENT DETAILS (WhatsApp Prompt)
   const pq = ($("paySearch")?.value || "").toLowerCase();
@@ -960,10 +1020,10 @@ function render() {
       </tr>`).join("")}</tbody></table></div>`
     : `<p class="muted">No matching payment entries.</p>`;
 
-  // 4. Job Works
+  // 4. Today Job Works (today's orders only)
   const q = ($("search")?.value || "").toLowerCase();
   const f = $("statusFilter")?.value || "All";
-  const filteredJobs = orders.filter(o =>
+  const filteredJobs = todayOrders.filter(o =>
     (f === "All" || o.status === f) &&
     [o.invoiceId, o.id, o.name, o.mobile, o.fileName].some(v => String(v || "").toLowerCase().includes(q))
   );
@@ -1037,6 +1097,30 @@ function render() {
           </td>
         </tr>`).join("")}</tbody></table></div>`
       : `<p class="muted">No finalized orders ready for invoice generation yet.</p>`;
+  }
+
+
+  // 9. Uploaded Files Manager
+  const filesOrders = orders.filter(o => String(o.fileUrls || "").includes("http"));
+  if ($("filesCount")) $("filesCount").textContent = filesOrders.length;
+  if ($("filesSummaryPill")) $("filesSummaryPill").textContent = `${filesOrders.length} Order(s) with Files`;
+  const fq = ($("filesSearch")?.value || "").toLowerCase();
+  const filteredFiles = filesOrders.filter(o =>
+    [o.invoiceId, o.id, o.name, o.mobile, o.fileName].some(v => String(v || "").toLowerCase().includes(fq))
+  );
+  if ($("uploadedFilesTable")) {
+    $("uploadedFilesTable").innerHTML = filteredFiles.length
+      ? `<div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>File Name</th><th>Date</th><th>View / Download</th><th>Delete</th></tr></thead><tbody>${filteredFiles.map(o => `<tr>
+          <td><b>${escapeHtml(o.invoiceId || o.id)}</b></td>
+          <td><b>${escapeHtml(o.name)}</b><br><small class="muted">${escapeHtml(o.mobile || "-")}</small></td>
+          <td>${escapeHtml(o.fileName)}</td>
+          <td><small class="muted">${new Date(o.createdAt).toLocaleString()}</small></td>
+          <td>${renderFileLinks(o.fileUrls)}</td>
+          <td style="white-space:nowrap;">
+            <button class="action-link danger" onclick="deleteSingleFile('${o.id}')">Delete File</button>
+          </td>
+        </tr>`).join("")}</tbody></table></div>`
+      : `<p class="muted">No uploaded files found.</p>`;
   }
 
   // 7. Accounting
@@ -1418,6 +1502,32 @@ if ($("invPrintBtn")) {
 if ($("invSearch")) $("invSearch").addEventListener("input", render);
 if ($("invFilter")) $("invFilter").addEventListener("change", render);
 window.previewInvoice = previewInvoice;
+
+
+async function deleteSingleFile(id) {
+  const o = state.orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  if (!confirm(`Delete uploaded file link for ${o.invoiceId || o.id} (${o.fileName})?`)) return;
+  await postToBackend({ action: "updateOrder", id, updates: { fileUrls: "" } });
+  await loadFromBackend();
+}
+
+if ($("deleteAllFilesBtn")) {
+  $("deleteAllFilesBtn").addEventListener("click", async () => {
+    const withFiles = state.orders.filter(o => String(o.fileUrls || "").includes("http"));
+    if (!withFiles.length) { alert("No uploaded files to delete."); return; }
+    if (!confirm(`Are you sure you want to delete ALL ${withFiles.length} uploaded file link(s) from Firebase?`)) return;
+    for (const o of withFiles) {
+      await db.child("orders/" + o.id).update({ fileUrls: "" });
+    }
+    alert("All uploaded file links cleared.");
+    await loadFromBackend();
+  });
+}
+
+if ($("dashMasterFilter")) $("dashMasterFilter").addEventListener("change", render);
+if ($("filesSearch")) $("filesSearch").addEventListener("input", render);
+window.deleteSingleFile = deleteSingleFile;
 
 window.recalcOrderRow = recalcOrderRow;
 window.saveOrderAmount = saveOrderAmount;
